@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-look="equilibrado" data-view="board">
+<head>
+<meta charset="utf-8">
+<title>dodo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 90 90%22%3E%3Ccircle cx=%2227%22 cy=%2238%22 r=%2220%22 fill=%22%23fff%22 stroke=%22%235f8089%22 stroke-width=%2212%22/%3E%3Ccircle cx=%2231%22 cy=%2240%22 r=%226.5%22 fill=%22%2310262b%22/%3E%3Cpath d=%22M12 36a15 15 0 0 1 30 0Z%22 fill=%22%233f5f68%22/%3E%3Cpath fill=%22%23efa22f%22 d=%22M41 27c10-5 18 0 25 0 12-2 21 7 21 20 0 14-6 23-15 28 0-9-4-14-11-16-9-1-16-3-20-10-4-7-5-18 0-22Z%22/%3E%3Cpath fill=%22%23c46f12%22 d=%22M68 27c11-1 19 8 19 20 0 14-6 23-15 28 0-9-4-14-11-16 9-7 12-20 7-32Z%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Nunito:wght@500;700;800;900&family=Onest:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<aside id="aside" aria-label="Navigation"><h1 class="logo" id="logo" aria-label="dodo"></h1><nav id="nav" aria-label="Boards"></nav></aside>
+<div id="shade"></div>
+<header id="head"><button class="x burger" data-do="side" aria-label="Open navigation"></button><section class="brief" id="brief" aria-live="polite"></section><div id="top"></div></header>
+<div class="filters" id="filters" role="group" aria-label="Active filters" hidden></div>
+<nav class="seg tabs" id="tabs" aria-label="Columns"></nav>
+<main id="board"></main>
+<section id="page" hidden></section>
+<dialog id="sheet" aria-label="Details"><div id="sheet-in"></div></dialog>
+<dialog id="welcome" aria-label="Welcome"></dialog>
+<button class="fab" id="fab" data-do="chat" aria-label="Talk to the dodo"></button>
+<section class="chat" id="chat" aria-label="Chat with the dodo" hidden></section>
+<div class="peek" id="peek" role="status" hidden></div>
+<div class="spot" id="spot" hidden></div>
+<section class="tour" id="tour" aria-live="polite" hidden></section>
+<input type="file" id="f-file" multiple hidden>
+<input type="file" id="f-mod" webkitdirectory hidden>
+<input type="file" id="f-photo" accept="image/*" hidden>
+<div class="menu" id="ats" role="listbox" aria-label="Mention" hidden></div>
+<input type="color" id="tint" value="#c2410c" tabindex="-1" aria-label="Choose a colour">
+<div class="hint" id="hint" role="status" hidden></div>
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="net" id="net" role="status" hidden>No connection. Your changes are kept here until it returns.</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<p align="center"><img src="docs/logo.svg" width="380" alt="dodo"></p>
+
+<p align="center"><b>O dodô foi extinto. Suas tarefas são as próximas.</b><br>Um kanban simples para você, para o seu time e para os agentes de IA que trabalham com vocês.</p>
+
+<p align="center"><a href="README.md">English</a> | Português</p>
+
+<p align="center"><img src="site/shots/pt/dodo.webp" width="900" alt="Um quadro do dodo no tema Dodô"></p>
+
+- **Simples.** Aperte `N`, digite, dê Enter. Datas, tags, subtarefas, checklists, arquivos e comentários aparecem quando você quiser.
+- **Trabalha com agentes de IA.** Passe uma tarefa para o Claude Code, Codex, OpenCode, Kimi ou Gemini CLI. O agente aceita, escreve o que fez e pede sua revisão.
+- **Seu para mudar.** Um mod é uma pasta com um arquivo JavaScript. Solte na página Mods e pronto.
+- **Sério ou bobo.** Quatro estilos, temas do escuro ao carnaval e um dodô para vestir. O estilo Sério não tem mascote nenhum.
+- **Pequeno.** Um processo Bun, um arquivo SQLite, sem dependências e sem etapa de build.
+
+| Início | Tarefa |
+| --- | --- |
+| ![Página inicial](site/shots/pt/home.webp) | ![Janela da tarefa](site/shots/pt/task.webp) |
+| **Mods** | **Criador de perfil** |
+| ![Página de mods](site/shots/pt/mods.webp) | ![Criador de perfil](site/shots/pt/avatar.webp) |
+
+## Situação
+
+Já funciona para uma pessoa, no computador ou no celular, com atualização ao vivo entre telas. Ainda não existem: contas, convites e respostas da IA no chat. As pessoas do quadro de exemplo são fictícias.
+
+## Rodar
+
+Você precisa do [Bun](https://bun.sh) 1.4 ou mais novo.
+
+```sh
+git clone https://github.com/kbrianps/dodo
+cd dodo
+DODO_LANG=pt bun server.js
+```
+
+Abra http://localhost:3636 e escolha Português na primeira tela. `DODO_LANG=pt` deixa os quadros de exemplo em português e só vale na primeira vez.
+
+| Variável | Padrão | Para que serve |
+| --- | --- | --- |
+| `DODO_PORT` | `3636` | Porta |
+| `DODO_HOST` | `127.0.0.1` | Endereço em que o servidor escuta |
+| `DODO_PASSWORD` | vazia | Senha de todas as páginas. Obrigatória quando `DODO_HOST` não é este computador |
+| `DODO_DATA` | `data/` | Pasta do banco de dados e dos anexos |
+| `DODO_LANG` | `en` | Idioma dos quadros de exemplo: `en` ou `pt` |
+| `DODO_MODS` | vazia | `off` abre o dodo sem nenhum mod |
+
+Para abrir no celular, rode `DODO_HOST=0.0.0.0 DODO_PASSWORD=sua-senha bun server.js` e abra o endereço deste computador no celular. O navegador pede a senha; qualquer nome de usuário serve. A conexão não é criptografada: use uma rede privada, como o Tailscale.
+
+**Cópia de segurança.** Feche o dodo e copie a pasta `data/`. Para começar do zero, tire essa pasta do lugar.
+
+## Usar
+
+A página Ajuda, dentro do dodo, explica tudo para quem nunca usou um kanban, com quadros prontos para estudos, vendas, conteúdo, casa e mais.
+
+| Ação | Como |
+| --- | --- |
+| Criar tarefa | `N` ou Nova tarefa |
+| Criar várias | Criar e continuar, ou Shift + Enter no título |
+| Filtrar | `F` ou Filtrar |
+| Mover | Arraste, use o botão direito ou abra a tarefa e escolha a coluna |
+| Concluir | Clique no círculo |
+| Abrir o menu | Botão direito no cartão ou no quadro. No celular, segure o cartão |
+| Citar alguém | `@` em um comentário ou nota |
+| Abrir a ajuda | `?` |
+| Fechar ou cancelar | Esc |
+
+## Agentes de IA
+
+1. Abra Configurações, Agentes de IA, e escolha um agente.
+2. Marque os quadros que ele pode usar e gere a chave.
+3. Cole o comando ou a configuração no agente.
+4. Coloque o agente como responsável por uma tarefa e peça para ele ver o dodo.
+
+- Só um agente fica com a tarefa por vez. Depois de 30 minutos sem atividade, ela fica livre.
+- O agente precisa aceitar a tarefa antes de mexer nela, e nunca a conclui sozinho.
+- O agente só vê os quadros que a chave dele permite. Desconectar cancela a chave na hora.
+- O dodo não inicia agentes. Algo precisa rodá-los.
+
+## Mods
+
+Abra **Mods** na barra lateral.
+
+- **Criar.** Dê um nome e escolha uma página, uma marca nos cartões, um comando ou só aparência. O dodo grava um exemplo que já funciona em `mods/<nome>/`. Edite e a tela recarrega quando você salvar.
+- **Pedir para uma IA.** Descreva a ideia, copie o pedido e cole em um agente aberto na pasta do dodo.
+- **Instalar.** Solte a pasta na página ou copie para `mods/`.
+
+Um mod tem acesso a tudo: instale só os de quem você confia. Se algum impedir o dodo de abrir, rode `DODO_MODS=off bun server.js`.
+
+```js
+export const name = 'Sem prazo';
+export const about = 'Marca tarefas sem data.';
+
+export default dodo => {
+  dodo.card(task => !task.end && { text: 'Sem data' });
+};
+```
+
+Já vêm com o dodo, desligados: `pomodoro` (página de foco e pausas), `aging` (cartões parados vão amarelando) e `dodoet` (o dodô puxa assunto sozinho, com regras fixas, sem IA).
+
+## Referência técnica
+
+A lista completa da API, das ações por MCP, do que um mod pode fazer, do modelo de dados e dos arquivos está no [README em inglês](README.md#actions-one-list-for-the-screen-the-api-and-mcp).
+
+## Contribuir
+
+Issues e pull requests são bem-vindos. Mantenha pequeno: sem dependências, sem build, sem comentários no código. Rode `bun test tests`, abra no navegador o que mudou e inclua o português de todo texto novo. Uma ideia que nem todo mundo precisa provavelmente é um mod.
+
+## Créditos
+
+O visual é inspirado na alegria do Duolingo. O dodo não tem vínculo com ele. As fantasias do criador de perfil são paródias. Os ícones dos agentes vêm do [@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons) 1.107.0, com licença MIT. As marcas são dos seus donos.
+
+## Licença
+
+[GPL-3.0](LICENSE)
