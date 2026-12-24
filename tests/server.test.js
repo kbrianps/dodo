@@ -246,3 +246,20 @@ test('the dodo recognises systems and browsers', async () => {
   expect(see('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0 Mobile/15E148 Safari/604.1', true)).toBe('ios chrome');
   expect(see('something else')).toBe(' ');
 });
+
+test('the copy reminder waits for changes and respects later', async () => {
+  const kept = {}, before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } };
+  try {
+    const { copyDue, copied, later } = await import('../public/keep.js');
+    const day = 864e5, now = Date.now(), changed = days => [{ u: new Date(now + days * day).toISOString() }];
+    expect(copyDue(changed(1), now + 2 * day)).toBe(false);
+    expect(copyDue(changed(1), now + 8 * day)).toBe(true);
+    expect(copyDue(changed(-1), now + 8 * day)).toBe(false);
+    later();
+    expect(copyDue(changed(1), now + 7 * day - 1000)).toBe(false);
+    copied();
+    expect(copyDue(changed(1), now + 8 * day)).toBe(false);
+    expect(copyDue(changed(1), now + 15 * day)).toBe(true);
+  } finally { globalThis.localStorage = before; }
+});

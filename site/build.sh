@@ -20,3 +20,9 @@ printf '[%s]\n' "${list#,}" > "$out/app/mods/list.json"
 policy="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'"
 preview=$(grep -E 'property="og:|name="(twitter:|description)' "$out/index.html" | sed -e 's|kbrianps.com/">|kbrianps.com/app/">|' | tr -d '\n')
 sed -e 's/<html /<html data-store="browser" /' -e "s|<meta charset=\"utf-8\">|&<meta http-equiv=\"Content-Security-Policy\" content=\"$policy\">$preview|" "$root/public/index.html" > "$out/app/index.html"
+style=$(grep -o 'https://fonts.googleapis.com/css2[^"]*' "$out/app/index.html")
+cd "$out/app"
+files=$(find . -type f ! -name sw.js ! -name index.html | sort)
+version=$(cat index.html $files | sed 's/card.png?v=[0-9]*//' | sha1sum | cut -c1-12)
+list=$(printf "'./'"; printf ", '%s'" $files)
+awk -v version="$version" -v list="$list" -v style="$style" 'NR == 1 { gsub(/&/, "\\\\&", style); sub(/VERSION/, version); sub(/LIST/, list); sub(/\047STYLE\047/, "\047" style "\047") } { print }' "$root/site/sw.js" > sw.js

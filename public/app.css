@@ -599,3 +599,5 @@ dialog[open]::backdrop{opacity:1;animation:shade .2s ease-out}
 .w-say{position:absolute;z-index:2;translate:0 -100%;width:max-content;max-width:min(14rem,34vw);margin:0;padding:.55rem .85rem;border-radius:14px 14px 14px 3px;background:#fff;color:#17211f;font-size:max(13px,1rem);font-weight:600;line-height:1.3;text-align:start;animation:say .28s cubic-bezier(.3,1.5,.5,1);transform-origin:0 100%}
 @keyframes say{from{transform:scale(.4);opacity:0}}
 :root:is([data-loading],:has(#welcome[open])){overflow:hidden}
+.nudge{display:flex;flex-wrap:wrap;align-items:center;gap:.625rem;padding:.875rem 1rem;margin-bottom:1.25rem;border-radius:var(--r);background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.nudge p{flex:1 1 16rem;margin:0}

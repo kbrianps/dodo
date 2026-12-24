@@ -1,3 +1,4 @@
+import { apple, copied, copyDue, install as installApp, installed, installer, lastCopy, later, offline } from './keep.js';
 import { createSync, newId, server } from './sync.js';
 import { plan as cooing, speak, mourn } from './voice.js';
 import { drop as feathers } from './feathers.js';
@@ -198,7 +199,7 @@ pages.push(
     const name = prefs.name.trim() ? `, ${esc(prefs.name.trim())}` : '';
     const lists = group(tr('Waiting for your review'), reviews()) + group(tr('Overdue'), lateOnes(), 'late') + group(tr('Today'), todays(), 'today') + group(tr('Next 7 days'), soon());
     return `<div class="hello"><h2>${prefs.holidays && !quiet() && HOLIDAYS[root.dataset.today] ? HOLIDAYS[root.dataset.today].greet : h < 5 ? tr('Good evening') : h < 12 ? tr('Good morning') : h < 18 ? tr('Good afternoon') : tr('Good evening')}${name}</h2><p>${[a && (a > 1 ? tr('{n} overdue', { n: a }) : tr('1 overdue')), t && tr('{n} for today', { n: t }), wait && tr('{n} waiting for your review', { n: wait })].filter(Boolean).join(', ') || tr('Nothing urgent here.')}</p>${whose()}</div>
-<div class="split"><div>${lists || calmly(tr('No tasks with a date in the next 7 days.'))}</div><section><h2>${tr('Boards')}</h2><div class="tiles">${S.boards.map(b => { const all = S.k.filter(k => k.b === b.id && !k.up), d = all.filter(isDone).length; return `<button data-board="${b.id}"><b>${esc(b.name)}</b><span>${all.length ? tr('{done} of {all} finished', { done: d, all: all.length }) : tr('Empty')}</span><i class="bar"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></i></button>`; }).join('')}</div></section></div>`;
+${LOCAL && copyDue(S.k) ? `<div class="nudge"><p>${lastCopy() ? tr('Your last copy is from {date}.', { date: new Date(lastCopy()).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }) : tr('Your boards are only in this browser. A copy keeps them safe.')}</p><button class="btn" data-do="backup">${tr('Download a copy')}</button><button class="btn alt" data-do="later">${tr('Remind me later')}</button></div>` : ''}<div class="split"><div>${lists || calmly(tr('No tasks with a date in the next 7 days.'))}</div><section><h2>${tr('Boards')}</h2><div class="tiles">${S.boards.map(b => { const all = S.k.filter(k => k.b === b.id && !k.up), d = all.filter(isDone).length; return `<button data-board="${b.id}"><b>${esc(b.name)}</b><span>${all.length ? tr('{done} of {all} finished', { done: d, all: all.length }) : tr('Empty')}</span><i class="bar"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></i></button>`; }).join('')}</div></section></div>`;
   } },
   { id: 'today', name: tr('Today'), icon: line('<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'), count: () => todays().length, html: () => `<div class="hello">${whose()}</div>${group(tr('For today'), todays()) || calmly(tr('Nothing for today. Enjoy it.'))}` },
   { id: 'late', name: tr('Overdue'), icon: line('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'), count: () => lateOnes().length, html: () => `<div class="hello">${whose()}</div>${group(tr('Past their date'), lateOnes()) || calmly(tr('No overdue tasks.'))}` }
@@ -703,7 +704,7 @@ const crop = async file => {
 };
 const settings = async () => {
   openId = null;
-  const on = await sync.run('list_agents') || [];
+  const on = await sync.run('list_agents') || [], safe = LOCAL && await navigator.storage?.persisted?.().catch(() => false);
   showSheet(`<div class="sheet"><div class="top"><h2 style="font-size:20px">${tr('Settings')}</h2><button class="x" data-do="close" aria-label="${tr('Close')}">${CROSS}</button></div>
 <label><h3>${tr('Your name')}</h3><input class="field" id="p-name" value="${esc(prefs.name)}" maxlength="40" autocomplete="off" placeholder="${tr('How your team sees you')}"></label>
 <div><h3>${tr('Profile picture')}</h3><div class="mine">${face('v')}<button class="btn alt" data-do="avatar">${tr('Change picture')}</button></div></div>
@@ -714,7 +715,7 @@ const settings = async () => {
 ${[[tr('Theme'), tones().filter(([, x]) => !x[2]?.holiday)], [tr('Holiday themes'), tones().filter(([, x]) => x[2]?.holiday)]].map(([title, all], i) => all.length ? `<div><h3>${title}</h3><div class="opts">${all.map(([id, [n, bg]]) => `<button data-tone="${id}" aria-pressed="${chosen() === id}"><i style="background:${bg || tint}"></i>${n}</button>`).join('')}</div>${i ? `<button class="switch" role="switch" aria-checked="${prefs.holidays}" data-pref="holidays"><span>${tr('Celebrate on the day')}<small style="display:block;color:var(--soft)">${tr('The dodo dresses up. The colours change only in the Automatic theme')}</small></span><i></i></button>` : ''}</div>` : '').join('')}
 <div><h3>${quiet() ? tr('Motion') : tr('Motion, sound and humour')}</h3>${[['motion', tr('Animations')], ...quiet() ? [] : [['voice', tr('The dodo\'s voice')], ['feathers', tr('Feathers when celebrating')], ['words', tr('Puns in notices, such as “Dodone”')]]].map(([k, n]) => `<button class="switch" role="switch" aria-checked="${prefs[k]}" data-pref="${k}"><span>${n}</span><i></i></button>`).join('')}</div>
 <div><h3>${tr('System notifications')} ${tip('avisos')}</h3><button class="switch" role="switch" aria-checked="${alerting()}" data-do="alerts"><span>${tr('Notify me on this computer')}<small style="display:block;color:var(--soft)">${tr('Mentions, comments, reviews and what is due today')}</small></span><i></i></button></div>
-${LOCAL ? `<div><h3>${tr('Your data')}</h3><p class="fine">${tr('Everything is saved only in this browser. Clearing the data of this site erases it, so keep a copy.')}</p><div class="opts"><button class="btn alt" data-do="backup">${tr('Download a copy')}</button><button class="btn alt" data-do="restore">${tr('Restore a copy')}</button></div></div>` : ''}<div><h3>${tr('AI agents')}</h3>${LOCAL ? `<p class="fine">${tr('Agents work on dodo when it runs on a computer.')} <a href="${REPO}" target="_blank" rel="noopener">${tr('See how to run it')}</a></p>` : Object.entries(AGENTS).map(([id, g]) => { const c = on.find(x => x.kind === id); return `<div class="agentrow">${face(id)}<span>${g[0]}<small>${c ? `${tr('Connected')}${c.seen ? tr(', last seen ') + new Date(c.seen).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : tr(', not used yet')}` : tr('Not connected')}</small></span><button class="btn alt" data-agent="${id}">${c ? tr('Manage') : tr('Connect')}</button></div>`; }).join('')}</div>
+${LOCAL && !installed() ? `<div><h3>${tr('Install dodo')}</h3><p class="fine">${tr('It gets its own icon and window, and opens without internet.')} ${installer() ? '' : apple() ? tr('In Safari, tap Share and then Add to Home Screen.') : tr('Look for Install or Add to home screen in the browser menu.')}</p>${installer() ? `<button class="btn alt" data-do="install">${tr('Install')}</button>` : ''}</div>` : ''}${LOCAL ? `<div><h3>${tr('Your data')}</h3><p class="fine">${tr('Everything is saved only in this browser. Clearing the data of this site erases it, so keep a copy.')} ${safe ? tr('The browser agreed not to clear it on its own.') : ''}</p><p class="fine">${lastCopy() ? tr('Last copy: {date}', { date: new Date(lastCopy()).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }) : tr('No copy downloaded yet.')}</p><div class="opts"><button class="btn alt" data-do="backup">${tr('Download a copy')}</button><button class="btn alt" data-do="restore">${tr('Restore a copy')}</button></div></div>` : ''}<div><h3>${tr('AI agents')}</h3>${LOCAL ? `<p class="fine">${tr('Agents work on dodo when it runs on a computer.')} <a href="${REPO}" target="_blank" rel="noopener">${tr('See how to run it')}</a></p>` : Object.entries(AGENTS).map(([id, g]) => { const c = on.find(x => x.kind === id); return `<div class="agentrow">${face(id)}<span>${g[0]}<small>${c ? `${tr('Connected')}${c.seen ? tr(', last seen ') + new Date(c.seen).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : tr(', not used yet')}` : tr('Not connected')}</small></span><button class="btn alt" data-agent="${id}">${c ? tr('Manage') : tr('Connect')}</button></div>`; }).join('')}</div>
 <div><h3>Mods ${tip('mods')}</h3><button class="btn alt" data-do="modsPage">${tr('Open the Mods page')}</button></div>
 <p class="fine">${LOCAL ? '' : tr('Name, picture, colour and agents are kept on the server. Language, style, size, theme and active mods are kept in this browser.')}</p></div>`);
 };
@@ -961,6 +962,7 @@ const paint = () => {
   root.style.setProperty('--pick', tint);
   root.style.setProperty('--onpick', light > .18 ? '#14100a' : '#fff');
   save('dodo-paint', JSON.stringify({ look: root.dataset.look, paint: root.dataset.paint, scheme: root.style.colorScheme, quiet: quiet(), pick: tint, feast: feast(), dress: root.dataset.dress }));
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 };
 let meTimer;
 const sendMe = () => { if (!meTimer) return; clearTimeout(meTimer); meTimer = 0; sync.run('update_person', { id: 'v', name: prefs.name.trim() || tr('You'), color: prefs.color, avatar: prefs.avatar || '' }); };
@@ -1071,7 +1073,7 @@ const act = {
   savePlan: () => savePlan(),
   endPlan: () => endPlan(),
   dropPlan: () => dropPlan(),
-  me: e => under(e, [[tr('Settings'), () => settings()], [tr('Change picture'), () => act.avatar()], [tr('Style'), () => under(document.querySelector('[data-do=me]'), lookItems()), look().name], [tr('Theme'), () => under(document.querySelector('[data-do=me]'), toneItems()), TONES[tone][0]], '-', [tr('Help'), () => help(), '?'], [tr('See the tutorial'), () => act.tour()], [tr('Redo the introduction'), () => welcome(about)], ...commands.filter(c => active(c.mod)).map(c => [c.name, () => { try { c.fn(); } catch (error) { broke(c.mod, error); } }])]),
+  me: e => under(e, [[tr('Settings'), () => settings()], ...LOCAL && installer() ? [[tr('Install dodo'), () => act.install()]] : [], [tr('Change picture'), () => act.avatar()], [tr('Style'), () => under(document.querySelector('[data-do=me]'), lookItems()), look().name], [tr('Theme'), () => under(document.querySelector('[data-do=me]'), toneItems()), TONES[tone][0]], '-', [tr('Help'), () => help(), '?'], [tr('See the tutorial'), () => act.tour()], [tr('Redo the introduction'), () => welcome(about)], ...commands.filter(c => active(c.mod)).map(c => [c.name, () => { try { c.fn(); } catch (error) { broke(c.mod, error); } }])]),
   avatar: () => { dress = wearing(); tab2 = 'ready'; chooser('ready'); },
   shuffle: () => { dress = random(); chooser('random'); },
   wear: () => { usePicture(pack(wearing())); $('sheet').close(); toast(tr('Picture changed')); chirp('Hum hum!', $('logo')); },
@@ -1095,7 +1097,12 @@ const act = {
     const url = URL.createObjectURL(await link.backup());
     Object.assign(document.createElement('a'), { href: url, download: `dodo-${iso(0)}.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 6e4);
+    copied();
+    if (page === 'home') mount();
+    if ($('sheet').open) settings(); else toast(tr('Copy downloaded'));
   },
+  later: () => { later(); mount(); },
+  install: async () => { const done = await installApp(); if ($('sheet').open) settings(); if (done) toast(tr('dodo installed')); },
   restore: () => showSheet(`<div class="sheet"><div class="top"><h2 style="font-size:20px">${tr('Restore a copy')}</h2><button class="x" data-do="close" aria-label="${tr('Close')}">${CROSS}</button></div><p>${tr('The copy replaces every board, task and file saved in this browser. This cannot be undone.')}</p><button class="btn" data-do="pickCopy">${tr('Choose the copy and replace')}</button><button class="btn alt" data-do="settings">${tr('Back')}</button></div>`),
   pickCopy: () => $('f-copy').click(),
   pickMod: () => $('f-mod').click(),
@@ -1475,3 +1482,4 @@ try { const n = localStorage.getItem('dodo-notice'); if (n) { localStorage.remov
 if (welcomed) save('dodo-welcomed', '1');
 else try { if (!localStorage.getItem('dodo-welcomed')) welcome(about); } catch { welcome(about); }
 ready();
+if (LOCAL) offline(update => toast(tr('A new version of dodo is ready'), async () => { await sync.flush(); update(); }, tr('Update'))).catch(error => console.warn('dodo will not open offline:', error));

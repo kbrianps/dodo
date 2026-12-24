@@ -33,10 +33,11 @@ Já funciona para uma pessoa, no computador ou no celular, com atualização ao 
 | Dados | Só naquele navegador (IndexedDB) | Pasta `data/` |
 | Quadros, tarefas, anexos, temas, ajuda | Sim | Sim |
 | Os três mods que vêm com o dodo | Sim | Sim |
+| Instalar com ícone próprio e abrir sem internet | Sim | Não |
 | Seus próprios mods | Não | Sim |
 | Agentes de IA por MCP | Não | Sim |
 
-No navegador, nada vai para um servidor. Limpar os dados do site apaga tudo: baixe uma cópia de vez em quando em Configurações, Seus dados. No mesmo lugar você restaura a cópia, nesse ou em outro navegador.
+No navegador, nada vai para um servidor. Limpar os dados do site apaga tudo: baixe uma cópia de vez em quando em Configurações, Seus dados. No mesmo lugar você restaura a cópia, nesse ou em outro navegador. A página Início avisa quando está na hora de baixar outra. O `site/sw.js` guarda os arquivos do dodo para abrir sem internet, e uma versão nova só entra quando você aceita.
 
 ## Rodar
 

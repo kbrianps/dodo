@@ -21,6 +21,7 @@
   };
   root.dataset.today = today(new Date(), read('dodo-lang'));
   if ('site' in root.dataset) return;
+  addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); window.dodoInstall = ev; });
   root.dataset.loading = read('dodo-welcomed') ? 'back' : 'first';
   if (root.dataset.loading === 'first') root.dataset.feast = root.dataset.today;
   try {
@@ -34,7 +35,7 @@
     root.toggleAttribute('data-quiet', quiet);
   } catch {}
   requestAnimationFrame(() => {
-    const files = ['sync', 'voice', 'feathers', 'holidays', 'gossip', 'avatar', 'i18n', 'pt', 'modkit', 'welcome', `help.${read('dodo-lang') === 'pt' ? 'pt' : 'en'}`];
+    const files = ['sync', 'voice', 'feathers', 'holidays', 'gossip', 'keep', 'avatar', 'i18n', 'pt', 'modkit', 'welcome', `help.${read('dodo-lang') === 'pt' ? 'pt' : 'en'}`];
     if (root.dataset.store === 'browser') files.push('browser', 'actions', 'engine', 'seed', 'seed.pt');
     for (const file of files) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `./${file}.js` }));
   });

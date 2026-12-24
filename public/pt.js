@@ -709,5 +709,20 @@ export const PT = {
   "You are on {city} time. Did I get it right?": "Você está no horário de {city}. Acertei?",
   "Dark mode! I hide better at night.": "Modo escuro! De noite eu me escondo melhor.",
   "I felt that finger.": "Senti esse dedo aí.",
-  "Relax: every browser tells this to every site. I do not send it anywhere.": "Calma: todo navegador conta isso para todo site. Eu não mando para lugar nenhum."
+  "Relax: every browser tells this to every site. I do not send it anywhere.": "Calma: todo navegador conta isso para todo site. Eu não mando para lugar nenhum.",
+  "Your last copy is from {date}.": "Sua última cópia é de {date}.",
+  "Your boards are only in this browser. A copy keeps them safe.": "Seus quadros estão só neste navegador. Uma cópia deixa tudo seguro.",
+  "Remind me later": "Lembrar depois",
+  "Install dodo": "Instalar o dodo",
+  "It gets its own icon and window, and opens without internet.": "Ele ganha ícone e janela próprios, e abre sem internet.",
+  "In Safari, tap Share and then Add to Home Screen.": "No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.",
+  "Look for Install or Add to home screen in the browser menu.": "Procure Instalar ou Adicionar à tela inicial no menu do navegador.",
+  "Install": "Instalar",
+  "The browser agreed not to clear it on its own.": "O navegador aceitou não apagar nada por conta própria.",
+  "Last copy: {date}": "Última cópia: {date}",
+  "No copy downloaded yet.": "Nenhuma cópia baixada ainda.",
+  "Copy downloaded": "Cópia baixada",
+  "dodo installed": "dodo instalado",
+  "A new version of dodo is ready": "Tem uma versão nova do dodo",
+  "Update": "Atualizar"
 };

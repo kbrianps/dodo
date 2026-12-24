@@ -33,10 +33,11 @@ Works today for one person, on a computer or phone, with live updates across scr
 | Data | Only in that browser (IndexedDB) | `data/` folder |
 | Boards, tasks, attachments, themes, help | Yes | Yes |
 | The three mods that come with dodo | Yes | Yes |
+| Install with its own icon, open without internet | Yes | No |
 | Your own mods | No | Yes |
 | AI agents over MCP | No | Yes |
 
-In the browser, nothing is sent to a server. Clearing the data of the site erases everything, so download a copy now and then in Settings, Your data. The same place restores it, on this or another browser. Several tabs stay in step.
+In the browser, nothing is sent to a server. Clearing the data of the site erases everything, so download a copy now and then in Settings, Your data. The same place restores it, on this or another browser. Several tabs stay in step. The Home page reminds you when a copy is due. `site/sw.js` keeps the app files for offline use, and a new version is applied only when you accept it.
 
 ## Run
 
