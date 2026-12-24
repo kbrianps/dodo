@@ -268,7 +268,23 @@ test('the extension has every text in both languages', async () => {
   const dir = join(import.meta.dir, '../extension'), read = path => Bun.file(join(dir, path)).text();
   const [en, pt] = await Promise.all(['en', 'pt_BR'].map(async l => JSON.parse(await read(`_locales/${l}/messages.json`))));
   expect(Object.keys(pt)).toEqual(Object.keys(en));
-  const manifest = await read('manifest.json'), used = [...manifest.matchAll(/__MSG_(\w+)__/g), ...(await read('background.js')).matchAll(/word\('(\w+)'\)/g), ...(await read('options.js')).matchAll(/word\('(\w+)'\)/g), ...(await read('options.html')).matchAll(/data-word="(\w+)"/g)].map(m => m[1]);
+  const manifest = await read('manifest.json'), code = (await Promise.all(['background.js', 'options.js', 'popup.js'].map(read))).join('\n'), pages = await read('options.html') + await read('popup.html');
+  const used = [...manifest.matchAll(/__MSG_(\w+)__/g), ...code.matchAll(/word\('(\w+)'/g), ...pages.matchAll(/data-word="(\w+)"/g)].map(m => m[1]);
+  for (const key of Object.keys(en)) expect(used).toContain(key);
   for (const key of used) expect(en[key]?.message).toBeTruthy();
-  expect(JSON.parse(manifest).permissions).toEqual(['activeTab', 'contextMenus', 'storage']);
+  expect(JSON.parse(manifest).permissions).toEqual(['activeTab', 'contextMenus', 'scripting', 'storage']);
+  expect(JSON.parse(manifest).host_permissions).toEqual(['https://dodo.kbrianps.com/*']);
+});
+
+test('only the extension can put the bridge in a frame', async () => {
+  const { CALLERS } = await import('../public/callers.js'), { key } = await Bun.file(join(import.meta.dir, '../extension/manifest.json')).json();
+  const hash = new Bun.CryptoHasher('sha256').update(Buffer.from(key, 'base64')).digest('hex').slice(0, 32);
+  expect(CALLERS).toEqual([`chrome-extension://${[...hash].map(c => String.fromCharCode(97 + parseInt(c, 16))).join('')}`]);
+  const app = await start({ port: 0, dir: mkdtempSync(join(tmpdir(), 'dodo-')) });
+  try {
+    const get = path => fetch(`http://localhost:${app.server.port}${path}`), bridge = await get('/bridge.html');
+    expect(bridge.headers.get('content-security-policy')).toContain(`frame-ancestors ${CALLERS[0]}`);
+    expect(bridge.headers.get('x-frame-options')).toBe(null);
+    expect((await get('/')).headers.get('x-frame-options')).toBe('DENY');
+  } finally { app.stop(); }
 });

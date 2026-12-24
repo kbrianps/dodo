@@ -20,6 +20,7 @@ printf '[%s]\n' "${list#,}" > "$out/app/mods/list.json"
 policy="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'"
 preview=$(grep -E 'property="og:|name="(twitter:|description)' "$out/index.html" | sed -e 's|kbrianps.com/">|kbrianps.com/app/">|' | tr -d '\n')
 sed -e 's/<html /<html data-store="browser" /' -e "s|<meta charset=\"utf-8\">|&<meta http-equiv=\"Content-Security-Policy\" content=\"$policy\">$preview|" "$root/public/index.html" > "$out/app/index.html"
+sed 's/<html /<html data-store="browser" /' "$root/public/bridge.html" > "$out/app/bridge.html"
 style=$(grep -o 'https://fonts.googleapis.com/css2[^"]*' "$out/app/index.html")
 cd "$out/app"
 files=$(find . -type f ! -name sw.js ! -name index.html | sort)

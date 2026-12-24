@@ -1,9 +1,9 @@
 {
   "about": {
-    "message": "Transforme a página aberta em uma tarefa do dodo."
+    "message": "Transforme a página aberta em uma tarefa do dodo, com o link, um print ou o PDF."
   },
   "add": {
-    "message": "Adicionar esta página ao dodo"
+    "message": "Adicionar ao dodo"
   },
   "addText": {
     "message": "Adicionar o texto selecionado ao dodo"
@@ -11,14 +11,101 @@
   "addLink": {
     "message": "Adicionar este link ao dodo"
   },
-  "today": {
-    "message": "Abrir as tarefas de hoje"
+  "addImage": {
+    "message": "Adicionar esta imagem ao dodo"
+  },
+  "title": {
+    "message": "Tarefa"
+  },
+  "note": {
+    "message": "Texto"
+  },
+  "along": {
+    "message": "Enviar junto"
+  },
+  "paste": {
+    "message": "Escreva, ou cole uma imagem copiada"
+  },
+  "save_in": {
+    "message": "Salvar em"
+  },
+  "board": {
+    "message": "Quadro"
+  },
+  "column": {
+    "message": "Coluna"
+  },
+  "create": {
+    "message": "Criar tarefa"
+  },
+  "made": {
+    "message": "Tarefa criada"
+  },
+  "open": {
+    "message": "Abrir no dodo"
+  },
+  "link": {
+    "message": "Link da página"
+  },
+  "image": {
+    "message": "Imagem"
+  },
+  "file": {
+    "message": "Arquivo"
+  },
+  "shot": {
+    "message": "Print"
+  },
+  "visible": {
+    "message": "A parte da página que está na tela"
+  },
+  "reading": {
+    "message": "Lendo o arquivo"
+  },
+  "unread": {
+    "message": "O site não entregou este arquivo"
+  },
+  "unshot": {
+    "message": "Esta página não permite print"
+  },
+  "big": {
+    "message": "Maior que 10 MB"
+  },
+  "opening": {
+    "message": "Abrindo"
+  },
+  "saving": {
+    "message": "Salvando"
+  },
+  "unsaved": {
+    "message": "Não deu para salvar. Tente de novo"
+  },
+  "away": {
+    "message": "Não encontrei o dodo em $WHAT$. Abra o dodo neste computador, atualize se for antigo e confira o endereço nas opções da extensão.",
+    "placeholders": {
+      "what": {
+        "content": "$1",
+        "example": "localhost:3636"
+      }
+    }
+  },
+  "offline": {
+    "message": "Não deu para abrir dodo.kbrianps.com. Confira a sua conexão."
+  },
+  "lost": {
+    "message": "Estes arquivos não foram anexados: $WHAT$",
+    "placeholders": {
+      "what": {
+        "content": "$1",
+        "example": "foto.png"
+      }
+    }
   },
   "where": {
-    "message": "Onde fica o seu dodo?"
+    "message": "Endereço do seu próprio dodo"
   },
   "hint": {
-    "message": "Deixe como está para usar o dodo deste navegador. Se você roda o dodo em um computador, escreva o endereço, como http://localhost:3636/"
+    "message": "Usado quando você salva no dodo que roda no seu computador ou servidor. O endereço comum é http://localhost:3636/"
   },
   "save": {
     "message": "Salvar"

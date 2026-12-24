@@ -66,15 +66,23 @@ Para abrir no celular, rode `DODO_HOST=0.0.0.0 DODO_PASSWORD=sua-senha bun serve
 
 ## Extensão do navegador
 
-A pasta `extension/` transforma a página aberta em tarefa, no Chrome, Edge, Brave e outros navegadores Chromium. Ela ainda não está nas lojas:
+A pasta `extension/` põe o dodo na barra do Chrome, Edge, Brave e outros navegadores Chromium. Clique nele, ou aperte `Alt+Shift+D`, e crie a tarefa sem sair da página. Dá para enviar:
+
+- o título, o endereço e o texto selecionado
+- um print da parte da página que está na tela
+- o próprio PDF ou a própria imagem, quando é isso que está aberto, até 10 MB
+- uma imagem copiada, com `Ctrl+V`
+
+Escolha onde salvar: em dodo.kbrianps.com, que guarda tudo neste navegador, ou no dodo que roda no seu computador ou servidor. O endereço do seu próprio dodo fica nas opções da extensão. Clique com o botão direito em um texto, link ou imagem para começar por ele.
+
+Ela ainda não está nas lojas:
 
 1. Baixe este repositório e abra `chrome://extensions`.
 2. Ligue o Modo do desenvolvedor, escolha Carregar sem compactação e aponte para a pasta `extension/`.
-3. Clique no dodô da barra ou aperte `Alt+Shift+D`. Uma janelinha abre com o título e o endereço preenchidos. Ela fecha quando você salva.
 
-Clique com o botão direito em um link ou texto selecionado para adicionar, ou no ícone do dodô para abrir as tarefas de hoje. A extensão lê só a página em que você a usa e não manda nada para um servidor. Se você roda o dodo em um computador, escreva o endereço dele nas opções da extensão.
+A extensão lê só a página em que você a usa e fala só com o dodo que você escolher. O `public/bridge.js` é a porta que ela usa, e ele só responde às extensões listadas em `public/callers.js`.
 
-Qualquer página pode abrir o mesmo formulário com um link: `/app/#add?title=Comprar+leite&notes=Duas+garrafas`. Nada é salvo até você confirmar.
+Qualquer página pode abrir o formulário de nova tarefa com um link: `/app/#add?title=Comprar+leite&notes=Duas+garrafas`. Nada é salvo até você confirmar.
 
 ## Usar
 

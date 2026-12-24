@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>dodo</title>
+<link rel="stylesheet" href="popup.css">
+<form id="form">
+<label class="name"><span data-word="title"></span><textarea id="title" rows="1" maxlength="200" required></textarea></label>
+<label><span data-word="note"></span><textarea id="note" rows="2" maxlength="15000"></textarea></label>
+<fieldset><legend data-word="along"></legend><div id="along"></div></fieldset>
+<fieldset><legend data-word="save_in"></legend><div class="homes" id="homes"></div></fieldset>
+<p id="away" role="status" hidden></p>
+<div class="two" id="place"><label><span data-word="board"></span><select id="board"></select></label><label><span data-word="column"></span><select id="column"></select></label></div>
+<div class="foot"><p id="said" role="status"></p><button id="go" disabled></button></div>
+</form>
+<section id="done" hidden><h1 data-word="made"></h1><p id="lost" hidden></p><button id="open" data-word="open"></button></section>
+<iframe id="bridge" hidden title="dodo"></iframe>
+<script type="module" src="popup.js"></script>
+</html>

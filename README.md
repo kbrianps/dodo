@@ -68,15 +68,23 @@ Stop dodo and copy the `data/` folder. To start over, move that folder away.
 
 ## Browser extension
 
-The `extension/` folder turns the page you are on into a task, in Chrome, Edge, Brave and other Chromium browsers. It is not in the stores yet:
+The `extension/` folder adds dodo to the toolbar of Chrome, Edge, Brave and other Chromium browsers. Click it, or press `Alt+Shift+D`, and create a task without leaving the page. It can send:
+
+- the title, the address and the text you selected
+- a screenshot of the part of the page you can see
+- the PDF or the image itself, when that is what is open, up to 10 MB
+- an image you copied, with `Ctrl+V`
+
+Choose where to save: dodo.kbrianps.com, which keeps everything in this browser, or the dodo that runs on your computer or server. Set the address of your own dodo in the extension options. Right-click a text, a link or an image to start from it.
+
+It is not in the stores yet:
 
 1. Download this repository and open `chrome://extensions`.
 2. Turn on Developer mode, choose Load unpacked and pick the `extension/` folder.
-3. Click the dodo in the toolbar, or press `Alt+Shift+D`. A small window opens with the title and the address filled in. It closes when you save.
 
-Right-click a link or a selected text to add it, or the dodo icon to open today's tasks. The extension reads only the page where you use it and sends nothing to a server. If you run dodo on a computer, type its address in the extension options.
+The extension reads only the page where you use it and talks only to the dodo you choose. `public/bridge.js` is the door it uses, and it answers only the extensions listed in `public/callers.js`.
 
-Any page can open the same form with a link: `/app/#add?title=Buy+milk&notes=Two+bottles`. Nothing is saved until you confirm.
+Any page can open the new task form with a link: `/app/#add?title=Buy+milk&notes=Two+bottles`. Nothing is saved until you confirm.
 
 ## Use
 

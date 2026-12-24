@@ -385,7 +385,7 @@ const change = fn => {
   for (const [id, e] of counts()) if (e && numbers.has(id) && numbers.get(id) !== e.textContent) e.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: ms, easing: ease });
   document.querySelectorAll('.tiles .bar i').forEach((e, i) => { if (bars[i] && bars[i] !== e.style.width) e.animate([{ width: bars[i] }, { width: e.style.width }], { duration: ms * 1.5, easing: 'ease-out' }); });
 };
-let making = null, adding = false;
+let making = null;
 const kept = {};
 const find = id => making && making.id === id ? making : S.k.find(k => k.id === id);
 const place = (k, c, before) => {
@@ -480,25 +480,20 @@ const newTask = c => {
 };
 const openLink = () => {
   const go = location.hash.match(/^#go=(home|today|late)$/)?.[1], add = /^#add\?/.test(location.hash) && new URLSearchParams(location.hash.slice(5));
-  if (!go && !add) return false;
+  const open = location.hash.match(/^#task=([\w-]+)$/)?.[1];
+  if (!go && !add && !open) return false;
   history.replaceState(null, '', location.pathname + location.search);
   if (go) { goPage(go); return true; }
+  if (open) { const k = find(open); if (!k) toast(tr('This task was deleted')); else { S.b = k.b; goPage(''); openId = k.id; sheet(); } return true; }
   if ($('sheet').open) $('sheet').close();
-  let last;
-  try { last = localStorage.getItem('dodo-add-board'); } catch {}
-  const b = S.boards.find(x => x.id === last) || S.boards.find(x => !x.team) || board();
+  const b = S.boards.find(x => !x.team) || board();
   making = task(b.id, 0, (add.get('title') || '').replace(/\s+/g, ' ').trim().slice(0, 200), { n: (add.get('notes') || '').slice(0, 5000), p: ['v'] });
   S.b = b.id;
-  adding = true;
   openId = making.id;
   listing = '';
   sheet();
   $('f-name').focus();
   return true;
-};
-const wrap = async () => {
-  if (await sync.flush() && 'quick' in root.dataset) window.close();
-  setTimeout(() => { delete root.dataset.quick; }, 400);
 };
 const create = more => {
   const k = making, item = $('f-chk')?.value.trim();
@@ -508,7 +503,6 @@ const create = more => {
   if (item) k.chk.push({ t: item, d: false });
   making = null;
   delete kept[k.b];
-  if (adding) save('dodo-add-board', k.b);
   fresh1 = k.id;
   if (filtering()) pinned.add(k.id);
   if (more === true) {
@@ -1246,7 +1240,7 @@ document.addEventListener('change', ev => {
   for (const [i, d] of [['f-s', k.s], ['f-e', k.e]]) if ($(i)) { $(i).value = d; $(i).previousElementSibling.textContent = dateText(d); $(i).previousElementSibling.className = d ? '' : 'none'; }
   sync.queue();
 });
-$('sheet').addEventListener('close', () => { if ($('sheet').open) return; const k = making; making = null; openId = null; edit = null; plan = null; listing = ''; closeHint(); closeMenu(); closeAts(); document.body.append($('toast'), $('hint'), $('menu')); change(() => {}); adding = false; if ('quick' in root.dataset) return void wrap(); if (!k) return; if (k.t.trim() || k.n.trim() || k.chk.length) { kept[k.b] = k; toast(tr('Draft kept'), () => { delete kept[k.b]; }, tr('Discard')); } else delete kept[k.b]; });
+$('sheet').addEventListener('close', () => { if ($('sheet').open) return; const k = making; making = null; openId = null; edit = null; plan = null; listing = ''; closeHint(); closeMenu(); closeAts(); document.body.append($('toast'), $('hint'), $('menu')); change(() => {}); if (!k) return; if (k.t.trim() || k.n.trim() || k.chk.length) { kept[k.b] = k; toast(tr('Draft kept'), () => { delete kept[k.b]; }, tr('Discard')); } else delete kept[k.b]; });
 const typing = t => t.closest('input:not(#tint),textarea') && !(t.closest('#sheet') && !$('sheet').open);
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && drag) return drop(true);
@@ -1476,7 +1470,7 @@ const sync = createSync({
   modded: () => { if ($('sheet').open || typing(document.activeElement)) toast(tr('The mods changed'), () => location.reload(), tr('Reload')); else location.reload(); },
   news: (k, list) => news(k, list),
   online: ok => { $('net').hidden = ok; },
-  failed: () => { delete root.dataset.quick; toast(LOCAL ? tr('Could not save. This browser may be out of space') : tr('Could not save. The board went back to what is on the server')); }
+  failed: () => toast(LOCAL ? tr('Could not save. This browser may be out of space') : tr('Could not save. The board went back to what is on the server'))
 });
 await sync.open();
 S.b = S.boards.at(-1).id;
@@ -1504,7 +1498,7 @@ for (const e of document.querySelectorAll('body [aria-label]')) if (e.id !== 'lo
 $('net').textContent = tr($('net').textContent);
 try { const n = localStorage.getItem('dodo-notice'); if (n) { localStorage.removeItem('dodo-notice'); toast(n); } } catch {}
 if (welcomed) save('dodo-welcomed', '1');
-else if (!/^#add\?/.test(location.hash)) try { if (!localStorage.getItem('dodo-welcomed')) welcome(about); } catch { welcome(about); }
+else if (!/^#(add\?|task=)/.test(location.hash)) try { if (!localStorage.getItem('dodo-welcomed')) welcome(about); } catch { welcome(about); }
 openLink();
 ready();
 if (LOCAL) offline(update => toast(tr('A new version of dodo is ready'), async () => { await sync.flush(); update(); }, tr('Update'))).catch(error => console.warn('dodo will not open offline:', error));

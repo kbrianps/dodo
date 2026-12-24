@@ -1,16 +1,17 @@
 {
   "manifest_version": 3,
   "name": "dodo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "__MSG_about__",
   "default_locale": "en",
   "homepage_url": "https://dodo.kbrianps.com/",
-  "minimum_chrome_version": "121",
+  "minimum_chrome_version": "127",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApIG/8qi4gAjoq2xSJsJfsseY8EiBGmSKjGMocPXB7T2lSisVZPuH7E4P1L/2pPVl4XtOpaIFv1fdVhpc5CzU260++1L/lRcL9extVYUMsVbGDO4MYxnHuhDDRhcVfPLr4nGftPcdfI1AfvgLN2NSwDnjpggqO+eZqx2ID4n8eIpb31lLec6GiYi6WWmjBewCT4nEy6EihdkHaiwso2PatyFxkxdYIHPnBpUhivAe0Fu5oXWaAXZju6HR1nZsiqxVKthfLNdWmaQqjYdQ5N2Rp8FpEEz4Qk89/oRPAzHKvbmF4Y9Rij6vK2hRMzp9W8c08gJlvAQE07TGyQOOvX37IwIDAQAB",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_title": "__MSG_add__", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
-  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "action": { "default_popup": "popup.html", "default_title": "__MSG_add__", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
+  "background": { "service_worker": "background.js" },
   "options_ui": { "page": "options.html", "open_in_tab": false },
-  "permissions": ["activeTab", "contextMenus", "storage"],
-  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+D" } } },
-  "browser_specific_settings": { "gecko": { "id": "dodo@kbrianps.com", "strict_min_version": "142.0", "data_collection_permissions": { "required": ["none"] } } }
+  "permissions": ["activeTab", "contextMenus", "scripting", "storage"],
+  "host_permissions": ["https://dodo.kbrianps.com/*"],
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+D" } } }
 }

@@ -1,0 +1,34 @@
+:root{color-scheme:light dark;--card:#fff;--ink:#14282c;--soft:#566a6e;--line:#cfdcde;--go:#0b7480;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--card:#141d1f;--ink:#eaf1f2;--soft:#a3b4b7;--line:#36474b;--go:#46b3bf;--on:#08191c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;width:360px;background:var(--card);color:var(--ink);font:14px/1.45 system-ui,sans-serif;user-select:none}
+form{display:grid;gap:10px;padding:14px 16px 0}
+label>span,legend{display:block;padding:0;margin-bottom:3px;font-size:12px;font-weight:600;color:var(--soft)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+textarea,select{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 10px;resize:none}
+select{background:var(--card);text-overflow:ellipsis}
+textarea{max-height:96px;field-sizing:content;overflow-y:auto}
+.name textarea{font-size:15px;font-weight:600;max-height:56px}
+#along{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#along label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 10px;cursor:pointer}
+#along label+label{border-top:1px solid var(--line)}
+#along label>span{margin:0;font-size:14px;color:var(--ink)}
+#along{max-height:158px;overflow-y:auto}
+#along small{display:block;font-size:12px;font-weight:400;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#along img{height:32px;max-width:64px;border-radius:5px;border:1px solid var(--line);object-fit:cover}
+input{accent-color:var(--soft);margin:0;width:16px;height:16px}
+.homes{display:flex;flex-wrap:wrap;gap:4px 18px}
+.homes label{min-width:0;display:flex;gap:8px;align-items:center;cursor:pointer}
+.homes label>span{margin:0;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label{min-width:0}
+.foot{position:sticky;bottom:0;padding:4px 0 14px;background:var(--card);display:flex;align-items:center;justify-content:flex-end;gap:12px}
+#said,#away{margin:0;color:var(--soft)}
+#said{flex:1}
+button{font:inherit;font-weight:600;padding:9px 18px;border:0;border-radius:10px;background:var(--go);color:var(--on);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#done{padding:28px 16px;text-align:center}
+h1{font-size:18px;margin:0 0 14px}
+#lost{color:var(--soft);margin:0 0 14px;overflow-wrap:anywhere}
+:focus-visible{outline:1px solid var(--soft);outline-offset:0}

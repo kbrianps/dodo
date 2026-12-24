@@ -6,6 +6,7 @@ import { createEngine } from './engine.js';
 import { handleMcp } from './mcp.js';
 import { loadMods } from './mods.js';
 import pkg from './package.json';
+import { CALLERS } from './public/callers.js';
 
 const SAFE_IMAGES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 const HEADERS = {
@@ -92,6 +93,7 @@ export const start = async ({ port = 3636, host = '127.0.0.1', dir = join(import
         return /^\/mods\/[a-z0-9-]+\/(client\.js|style\.css)$|^\/mods\/[a-z0-9-]+\/public\//.test(path) ? file(modDir, path.slice(6)) : json({ error: 'Not found' }, 404);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'Not found' }, 404);
+      if (path === '/bridge.html') return new Response(Bun.file(join(import.meta.dir, 'public', 'bridge.html')), { headers: { 'x-content-type-options': 'nosniff', 'cache-control': 'no-cache', 'content-security-policy': `default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors ${CALLERS.join(' ')}` } });
       return file(join(import.meta.dir, 'public'), path === '/' ? 'index.html' : path);
     }
   });

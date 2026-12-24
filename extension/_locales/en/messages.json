@@ -1,9 +1,9 @@
 {
   "about": {
-    "message": "Turn the page you are on into a dodo task."
+    "message": "Turn the page you are on into a dodo task, with its link, a screenshot or the PDF."
   },
   "add": {
-    "message": "Add this page to dodo"
+    "message": "Add to dodo"
   },
   "addText": {
     "message": "Add the selected text to dodo"
@@ -11,14 +11,101 @@
   "addLink": {
     "message": "Add this link to dodo"
   },
-  "today": {
-    "message": "Open today's tasks"
+  "addImage": {
+    "message": "Add this image to dodo"
+  },
+  "title": {
+    "message": "Task"
+  },
+  "note": {
+    "message": "Text"
+  },
+  "along": {
+    "message": "Send along"
+  },
+  "paste": {
+    "message": "Write, or paste a copied image"
+  },
+  "save_in": {
+    "message": "Save in"
+  },
+  "board": {
+    "message": "Board"
+  },
+  "column": {
+    "message": "Column"
+  },
+  "create": {
+    "message": "Create task"
+  },
+  "made": {
+    "message": "Task created"
+  },
+  "open": {
+    "message": "Open in dodo"
+  },
+  "link": {
+    "message": "Page link"
+  },
+  "image": {
+    "message": "Image"
+  },
+  "file": {
+    "message": "File"
+  },
+  "shot": {
+    "message": "Screenshot"
+  },
+  "visible": {
+    "message": "The part of the page you can see"
+  },
+  "reading": {
+    "message": "Reading the file"
+  },
+  "unread": {
+    "message": "The site did not hand over this file"
+  },
+  "unshot": {
+    "message": "This page does not allow a screenshot"
+  },
+  "big": {
+    "message": "Larger than 10 MB"
+  },
+  "opening": {
+    "message": "Opening"
+  },
+  "saving": {
+    "message": "Saving"
+  },
+  "unsaved": {
+    "message": "Could not save. Try again"
+  },
+  "away": {
+    "message": "Could not find dodo at $WHAT$. Open it on this computer, update it if it is old, and check the address in the extension options.",
+    "placeholders": {
+      "what": {
+        "content": "$1",
+        "example": "localhost:3636"
+      }
+    }
+  },
+  "offline": {
+    "message": "Could not open dodo.kbrianps.com. Check your connection."
+  },
+  "lost": {
+    "message": "These files were not attached: $WHAT$",
+    "placeholders": {
+      "what": {
+        "content": "$1",
+        "example": "photo.png"
+      }
+    }
   },
   "where": {
-    "message": "Where is your dodo?"
+    "message": "Address of your own dodo"
   },
   "hint": {
-    "message": "Leave it as it is to use the dodo of this browser. If you run dodo on a computer, type its address, such as http://localhost:3636/"
+    "message": "Used when you save in the dodo that runs on your computer or server. The usual address is http://localhost:3636/"
   },
   "save": {
     "message": "Save"

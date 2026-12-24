@@ -22,7 +22,6 @@
   root.dataset.today = today(new Date(), read('dodo-lang'));
   if ('site' in root.dataset) return;
   addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); window.dodoInstall = ev; });
-  if (/^#add\?(.*&)?quick=1(&|$)/.test(location.hash)) root.dataset.quick = '';
   root.dataset.loading = read('dodo-welcomed') ? 'back' : 'first';
   if (root.dataset.loading === 'first') root.dataset.feast = root.dataset.today;
   try {
