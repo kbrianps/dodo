@@ -1,5 +1,6 @@
 import { t as tr, lang, LANGS } from './i18n.js';
 import { HOLIDAYS } from './holidays.js';
+import { gossip } from './gossip.js';
 
 const PLACES = { work: tr('At work'), study: tr('In my studies'), home: tr('At home'), all: tr('A bit of everything') };
 const WORK = { tech: tr('Technology'), design: tr('Design and creative'), content: tr('Marketing and content'), sales: tr('Sales and support'), lead: tr('Management'), other: tr('Something else') };
@@ -21,7 +22,7 @@ const WAITS = [25000, 45000, 60000];
 const CHEERS = ['hop', 'squawk', 'flip', 'roll', 'grow'];
 
 export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents, agentFace, exampleName, quiet, say, still, look, setLook, voice, setVoice, name, finish }) => {
-  let steps = [], at = 0, me, typing, awake = false, clicks = 0, cheers = 0, poked = false, quieten, idle, waited = 0, dozing = false;
+  let steps = [], at = 0, me, typing, awake = false, clicks = 0, cheers = 0, poked = false, quieten, idle, waited = 0, dozing = false, known, whisper;
   const met = new Set(), fall = document.createElement('div');
   fall.className = 'fall';
   fall.setAttribute('aria-hidden', 'true');
@@ -131,8 +132,10 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
       perform(bird, 'shiver');
       return bubble(tr('Five more minutes...'));
     }
-    const id = steps[at], h = HOLIDAYS[holiday()];
-    const [trick, text] = !met.has(id) ? FIRST[id] : h && !met.has('holiday') ? ['roll', h.click] : CLICKS[clicks++ % CLICKS.length];
+    const id = steps[at], h = HOLIDAYS[holiday()], tricks = ['flip', 'squawk', 'grow', 'hop'];
+    const chatter = Array.from({ length: Math.max(CLICKS.length, known.lines.length) }, (_, i) => [known.lines[i] && [tricks[i % tricks.length], known.lines[i]], CLICKS[i]]).flat().filter(Boolean);
+    clearTimeout(whisper);
+    const [trick, text] = !met.has(id) ? FIRST[id] : h && !met.has('holiday') ? ['roll', h.click] : chatter[clicks++ % chatter.length];
     met.add(met.has(id) ? 'holiday' : id);
     perform(bird, trick);
     bubble(text);
@@ -140,19 +143,21 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
   const cheer = () => { if (!quiet()) perform(box.querySelector('.w-bird'), CHEERS[cheers++ % CHEERS.length]); };
   const draw = quietly => {
     const id = awake ? steps[at] : 'sleep';
-    box.innerHTML = `<div class="w-top">${awake && at ? `<button data-w="back">${tr('Back')}</button>` : '<span></span>'}<div class="w-bar" role="progressbar" aria-label="${tr('Progress')}" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${awake ? at + 1 : 0}"><i style="width:${awake ? (at + 1) / steps.length * 100 : 0}%"></i></div>${quiet() ? '' : `<button class="w-sound" data-w="sound" aria-pressed="${voice()}" aria-label="${tr('The dodo\'s voice')}" title="${tr('The dodo\'s voice')}">${SOUND(voice())}</button>`}<button data-w="skip">${tr('Skip')}</button></div>
+    box.innerHTML = `<div class="w-top">${awake && at ? `<button data-w="back">${tr('Back')}</button>` : '<span></span>'}<div class="w-bar" role="progressbar" aria-label="${tr('Progress')}" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${awake ? at + 1 : 0}"><i style="width:${awake ? (at + 1) / steps.length * 100 : 0}%"></i></div><div class="w-side">${quiet() ? '' : `<button class="w-sound" data-w="sound" aria-pressed="${voice()}" aria-label="${tr('The dodo\'s voice')}" title="${tr('The dodo\'s voice')}">${SOUND(voice())}</button>`}<button data-w="skip">${tr('Skip')}</button></div></div>
 <div class="w-main">${quiet() ? `<div class="w-bird">${face()}</div>` : `<button class="w-bird${awake ? '' : ' asleep'}" data-w="bird" aria-label="${awake ? tr('Tickle the dodo') : tr('Wake the dodo')}">${face()}${awake ? '' : ZZ}</button>`}<p class="w-line" tabindex="-1">${awake ? '' : HOLIDAYS[holiday()]?.asleep || tr('Shhh. The dodo is asleep.')}</p><div class="w-body">${awake ? body(id) : '<button class="w-go" data-w="wake">' + tr('Wake the dodo') + '</button><div class="w-langs">' + Object.entries(LANGS).map(([id, n]) => `<button data-lang="${id}" lang="${id}" aria-pressed="${lang === id}">${n}</button>`).join('') + '</div>'}</div></div>`;
     festoon();
     if (!awake) return box.querySelector('.w-go').focus();
     if (quietly) { box.querySelector('.w-line').textContent = line(id); return; }
     talk(line(id));
+    clearTimeout(whisper);
+    if (id === 'place' && known.hello && !met.has('hello')) whisper = setTimeout(() => { met.add('hello'); perform(box.querySelector('.w-bird'), 'flip'); bubble(known.hello, false); }, 1800);
     if (!still()) box.querySelector('.w-body').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 160, fill: 'backwards', easing: 'ease-out' });
     (box.querySelector('#w-name') || box.querySelector('.w-line')).focus({ preventScroll: true });
   };
   const go = n => { steps = plan(); at = Math.max(0, Math.min(steps.length - 1, at + n)); draw(); };
   const hop = () => { if (!still() && !quiet()) box.querySelector('.w-bird svg').animate([{ transform: 'none' }, { transform: 'scale(1.1,.86)' }, { transform: 'translateY(-26px) scale(.94,1.08)' }, { transform: 'scale(1.08,.9)' }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' }); };
   const wake = () => { awake = true; draw(); hop(); };
-  const close = made => { clearInterval(typing); clearTimeout(quieten); clearTimeout(idle); dozing = false; fall.replaceChildren(); delete fall.dataset.of; box.close(); finish(me, made); };
+  const close = made => { clearInterval(typing); clearTimeout(quieten); clearTimeout(idle); clearTimeout(whisper); dozing = false; fall.replaceChildren(); delete fall.dataset.of; box.close(); finish(me, made); };
 
   box.addEventListener('click', ev => {
     const b = ev.target.closest('[data-w]');
@@ -187,6 +192,7 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
   return about => {
     me = { place: '', work: '', crowd: '', agents: [], ...about, name: name() };
     awake = quiet();
+    known = gossip();
     poked = false;
     at = 0;
     steps = plan();

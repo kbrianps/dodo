@@ -23,16 +23,17 @@
   root.dataset.today = today(new Date(), read('dodo-lang'));
   if (root.dataset.loading === 'first') root.dataset.feast = root.dataset.today;
   try {
-    const { look, paint, scheme, quiet, pick, feast } = JSON.parse(read('dodo-paint'));
+    const { look, paint, scheme, quiet, pick, feast, dress } = JSON.parse(read('dodo-paint'));
     root.dataset.look = look;
     root.dataset.paint = paint;
     root.dataset.feast = feast || '';
+    root.dataset.dress = dress || '';
     root.style.colorScheme = scheme;
     root.style.setProperty('--pick', pick);
     root.toggleAttribute('data-quiet', quiet);
   } catch {}
   requestAnimationFrame(() => {
-    const files = ['sync', 'voice', 'feathers', 'holidays', 'avatar', 'i18n', 'pt', 'modkit', 'welcome', `help.${read('dodo-lang') === 'pt' ? 'pt' : 'en'}`];
+    const files = ['sync', 'voice', 'feathers', 'holidays', 'gossip', 'avatar', 'i18n', 'pt', 'modkit', 'welcome', `help.${read('dodo-lang') === 'pt' ? 'pt' : 'en'}`];
     if (root.dataset.store === 'browser') files.push('browser', 'actions', 'engine', 'seed', 'seed.pt');
     for (const file of files) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `./${file}.js` }));
   });

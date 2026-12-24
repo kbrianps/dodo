@@ -953,13 +953,14 @@ const paint = () => {
   const shade = hue();
   root.toggleAttribute('data-quiet', quiet());
   root.dataset.feast = feast();
+  root.dataset.dress = TONES[shade][2]?.holiday ? shade : '';
   root.dataset.paint = TONES[shade][2]?.holiday ? 'dodo' : root.dataset.look === 'serio' && ['auto', 'claro', 'escuro'].includes(shade) ? 'serio' : shade === 'auto' && root.dataset.look === 'brincalhao' ? 'dodo' : shade;
   root.style.colorScheme = { claro: 'light', escuro: 'dark' }[shade] || '';
   const [red, green, blue] = [1, 3, 5].map(i => { const v = parseInt(tint.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   const light = .2126 * red + .7152 * green + .0722 * blue;
   root.style.setProperty('--pick', tint);
   root.style.setProperty('--onpick', light > .18 ? '#14100a' : '#fff');
-  save('dodo-paint', JSON.stringify({ look: root.dataset.look, paint: root.dataset.paint, scheme: root.style.colorScheme, quiet: quiet(), pick: tint, feast: feast() }));
+  save('dodo-paint', JSON.stringify({ look: root.dataset.look, paint: root.dataset.paint, scheme: root.style.colorScheme, quiet: quiet(), pick: tint, feast: feast(), dress: root.dataset.dress }));
 };
 let meTimer;
 const sendMe = () => { if (!meTimer) return; clearTimeout(meTimer); meTimer = 0; sync.run('update_person', { id: 'v', name: prefs.name.trim() || tr('You'), color: prefs.color, avatar: prefs.avatar || '' }); };

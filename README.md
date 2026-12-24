@@ -242,7 +242,7 @@ SQLite in `data/dodo.sqlite`, attachments in `data/files/`.
 - `mcp.js`: MCP protocol
 - `mods.js`: loads, installs and watches mods
 - `db.js`, `seed.js`, `seed.pt.js`: storage and the sample boards
-- `public/`: `start.js` loading screen, `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the coo, `feathers.js` celebrations, `holidays.js` holidays, `app.css` styles
+- `public/`: `start.js` loading screen, `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the coo, `feathers.js` celebrations, `holidays.js` holidays, `gossip.js` jokes about the browser, made on the spot and never sent, `app.css` styles
 - `mods/`: installed mods
 - `tests/`: server, agent, security and mod tests
 - `site/`: landing page. `site/build.sh OUTPUT` copies it and the browser version to a folder, ready for any static host

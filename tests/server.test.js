@@ -232,3 +232,17 @@ test('holidays follow the calendar and the language', async () => {
     expect([day, on(day, 'en'), on(day, 'pt')]).toEqual([day, en, pt]);
   }
 });
+
+test('the dodo recognises systems and browsers', async () => {
+  const { spot } = await import('../public/gossip.js');
+  const see = (userAgent, touch = false, more = {}) => Object.values(spot({ userAgent, ...more }, touch)).join(' ');
+  const chrome = 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+  expect(see(`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${chrome} Edg/143.0.0.0`)).toBe('windows edge');
+  expect(see(`Mozilla/5.0 (X11; Linux x86_64) ${chrome}`)).toBe('linux chrome');
+  expect(see(`Mozilla/5.0 (X11; Linux x86_64) ${chrome}`, false, { brave: {} })).toBe('linux brave');
+  expect(see('Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')).toBe('linux firefox');
+  expect(see(`Mozilla/5.0 (Linux; Android 10; K) ${chrome}`, true)).toBe('android chrome');
+  expect(see('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15')).toBe('mac safari');
+  expect(see('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0 Mobile/15E148 Safari/604.1', true)).toBe('ios chrome');
+  expect(see('something else')).toBe(' ');
+});
