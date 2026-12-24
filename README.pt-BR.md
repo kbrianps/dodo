@@ -4,6 +4,8 @@
 
 <p align="center"><a href="README.md">English</a> | Português</p>
 
+<p align="center"><a href="https://dodo.kbrianps.com/app/"><b>Abra no navegador</b></a>, sem criar conta</p>
+
 <p align="center"><img src="site/shots/pt/dodo.webp" width="900" alt="Um quadro do dodo no tema Dodô"></p>
 
 - **Simples.** Aperte `N`, digite, dê Enter. Datas, tags, subtarefas, checklists, arquivos e comentários aparecem quando você quiser.
@@ -21,6 +23,19 @@
 ## Situação
 
 Já funciona para uma pessoa, no computador ou no celular, com atualização ao vivo entre telas. Ainda não existem: contas, convites e respostas da IA no chat. As pessoas do quadro de exemplo são fictícias.
+
+## No navegador ou no computador
+
+| | [No navegador](https://dodo.kbrianps.com/app/) | No seu computador ou servidor |
+| --- | --- | --- |
+| Instalar | Nada | [Bun](https://bun.sh) |
+| Dados | Só naquele navegador (IndexedDB) | Pasta `data/` |
+| Quadros, tarefas, anexos, temas, ajuda | Sim | Sim |
+| Os três mods que vêm com o dodo | Sim | Sim |
+| Seus próprios mods | Não | Sim |
+| Agentes de IA por MCP | Não | Sim |
+
+No navegador, nada vai para um servidor. Limpar os dados do site apaga tudo: baixe uma cópia de vez em quando em Configurações, Seus dados. No mesmo lugar você restaura a cópia, nesse ou em outro navegador.
 
 ## Rodar
 

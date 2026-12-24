@@ -1,7 +1,8 @@
 import { join, normalize, sep } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
-import { AGENTS, MAX_FILE, Refused, check1, createActions, hashKey } from './actions.js';
-import { openDb } from './db.js';
+import { MAX_FILE } from './actions.js';
+import { hashKey, openDb } from './db.js';
+import { createEngine } from './engine.js';
 import { handleMcp } from './mcp.js';
 import { loadMods } from './mods.js';
 import pkg from './package.json';
@@ -16,35 +17,12 @@ const same = (a, b) => { const x = Buffer.from(hashKey(a)), y = Buffer.from(hash
 
 export const start = async ({ port = 3636, host = '127.0.0.1', dir = join(import.meta.dir, 'data'), mods: modDir = join(import.meta.dir, 'mods'), password = '' } = {}) => {
   if (!LOCAL.includes(host) && !password) throw new Error('Set DODO_PASSWORD before opening dodo beyond this computer');
-  const store = openDb(dir), { actions, define, show } = createActions(store), streams = new Set();
+  const store = openDb(dir), streams = new Set();
   let mods;
   const encode = new TextEncoder();
   const send = (event, data, only) => { const bytes = encode.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); for (const s of only ? [only] : streams) try { s.enqueue(bytes); } catch { streams.delete(s); } };
-  const run = async (name, input, who, ctx) => {
-    const action = Object.hasOwn(actions, name) && actions[name];
-    if (!action) throw new Refused(`Unknown action: ${name}`);
-    if (action.human && who.agent) throw new Refused('Only a person can do this');
-    if (action.agent && !who.agent) throw new Refused('Only an AI agent can do this');
-    check1(action.input, input);
-    const own = { tasks: new Set(), boards: new Set(), gone: new Set() };
-    const before = new Map();
-    const result = action.async || action.mod ? await action.run(input, who, own) : store.db.transaction(() => { if (input.id && !action.read) before.set(input.id, store.task(input.id)); return action.run(input, who, own); }).immediate();
-    const changes = pack(own);
-    if (changes) {
-      send('change', changes);
-      for (const t of changes.tasks) {
-        const was = before.get(t.id), end = store.board(t.board).columns.length - 1;
-        mods.emit('task', { action: name, task: t, by: who });
-        if (name === 'create_task') mods.emit('created', { task: t, by: who });
-        else if (was && was.column !== t.column) { mods.emit('moved', { task: t, from: was.column, by: who }); if (t.column === end) mods.emit('done', { task: t, by: who }); }
-      }
-      for (const id of changes.gone) mods.emit('deleted', { id, by: who });
-    }
-    if (ctx) for (const k of ['tasks', 'boards', 'gone']) for (const v of own[k]) ctx[k].add(v);
-    return result;
-  };
-  const pack = own => own.tasks.size + own.boards.size + own.gone.size || own.people || own.chats ? { tasks: [...own.tasks].map(id => store.task(id)).filter(Boolean).map(show), boards: [...own.boards].map(store.board), gone: [...own.gone].filter(id => !store.task(id)), ...own.people && { people: store.people() }, ...own.chats && { chats: own.chats } } : null;
-  const state = () => ({ boards: store.boards(), tasks: store.tasks().map(show), people: store.people(), mods: mods.list, version: pkg.version });
+  const { actions, define, run, runAll, state: data } = createEngine({ store, send, emit: (event, detail) => mods.emit(event, detail) });
+  const state = () => ({ ...data(), mods: mods.list, version: pkg.version });
   mods = await loadMods(modDir, { define, store, run });
 
   const json = (body, status = 200) => Response.json(body, { status, headers: HEADERS });
@@ -91,22 +69,17 @@ export const start = async ({ port = 3636, host = '127.0.0.1', dir = join(import
       if (path === '/api/run' && req.method === 'POST') {
         const ops = await req.json().catch(() => null);
         if (!Array.isArray(ops) || ops.length > 2000) return json({ error: 'Send a list of { action, input }' }, 400);
-        const all = { tasks: new Set(), boards: new Set(), gone: new Set() }, results = [];
-        for (const op of ops) {
-          try { results.push({ result: await run(op?.action, op?.input || {}, me, all) }); }
-          catch (e) { if (!(e instanceof Refused)) console.error(e); results.push({ error: e instanceof Refused ? e.message : 'dodo failed to run this action' }); }
-        }
-        return json({ results, changes: pack(all) });
+        return json(await runAll(ops, me));
       }
       if (path === '/api/mods' && req.method === 'POST') {
         const { id, files } = await req.json().catch(() => ({})), error = mods.install(id, files);
         return error ? json({ error }, 400) : json({ id });
       }
       if (path === '/api/files' && req.method === 'POST') {
-        const bytes = Buffer.from(await req.arrayBuffer()), all = { tasks: new Set(), boards: new Set(), gone: new Set() };
+        const bytes = Buffer.from(await req.arrayBuffer());
         if (bytes.length > MAX_FILE) return json({ error: 'The file is larger than 10 MB' }, 413);
-        try { await run('attach_file', { task: url.searchParams.get('task') || '', name: url.searchParams.get('name') || '', type: req.headers.get('content-type') || '', base64: bytes.toString('base64') }, me, all); return json({ changes: pack(all) }); }
-        catch (e) { if (e instanceof Refused) return json({ error: e.message }, 400); throw e; }
+        const { results: [r], changes } = await runAll([{ action: 'attach_file', input: { task: url.searchParams.get('task') || '', name: url.searchParams.get('name') || '', type: req.headers.get('content-type') || '', base64: bytes.toString('base64') } }], me);
+        return r.error ? json({ error: r.error }, 400) : json({ changes });
       }
       const hit = path.match(/^\/files\/([\w-]+)\/([\w-]+)$/);
       if (hit) {

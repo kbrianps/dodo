@@ -493,14 +493,14 @@ img.face{object-fit:cover;background:none}
 .live .a-eyes,.live .a-ground,.live .a-glasses{transform-origin:50% 50%}
 .live .a-beak{transform-origin:0 50%}
 .live .a-tuft{transform-origin:100% 50%}
-.alive .a-body{animation:breathe 3.2s ease-in-out infinite}
+.alive .a-body{animation:a-breathe 3.2s ease-in-out infinite}
 .alive .a-head{animation:bob 3.2s ease-in-out infinite}
 .alive .a-tuft{animation:sway 3.2s ease-in-out infinite}
-.alive .a-eyes{animation:blink 4.6s linear infinite}
-@keyframes breathe{50%{transform:scale(1.012,1.03)}}
+.alive .a-eyes{animation:a-blink 4.6s linear infinite}
+@keyframes a-breathe{50%{transform:scale(1.012,1.03)}}
 @keyframes bob{30%{transform:translateY(-1.5px) rotate(-1.4deg)}65%{transform:translateY(.6px) rotate(1.2deg)}}
 @keyframes sway{30%{transform:translateY(-1.5px) rotate(5deg)}65%{transform:rotate(-4deg)}}
-@keyframes blink{0%,46%,50%,88%,92%,100%{transform:none}48%,90%{transform:scaleY(.08)}}
+@keyframes a-blink{0%,46%,50%,88%,92%,100%{transform:none}48%,90%{transform:scaleY(.08)}}
 .bare2{min-height:2.5rem;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(6rem,1fr));gap:.5rem;margin-top:.875rem;height:min(24rem,48dvh);overflow-y:auto;align-content:start}
 .looks button{display:grid;justify-items:center;gap:.35rem;padding:.5rem .25rem;border-radius:var(--r);border:2px solid transparent;font-size:max(12px,.85rem);line-height:1.2}
@@ -546,3 +546,13 @@ img.face{object-fit:cover;background:none}
 .w-langs{display:flex;gap:1.25rem;justify-content:center;margin-top:1.25rem}
 .w-langs button{min-height:2.75rem;opacity:.75;text-underline-offset:5px}
 .w-langs button[aria-pressed=true]{opacity:1;text-decoration:underline}
+.fine a,.modpage a{color:inherit;text-underline-offset:3px}
+dialog{opacity:0;transform:translateY(8px) scale(.98);transition:opacity .16s,transform .16s,overlay .16s allow-discrete,display .16s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+dialog:not([open]){pointer-events:none}
+dialog::backdrop{opacity:0;transition:opacity .16s,overlay .16s allow-discrete,display .16s allow-discrete}
+dialog[open]::backdrop{opacity:1;animation:shade .2s ease-out}
+@keyframes shade{from{opacity:0}}
+[data-still] dialog::backdrop,[data-look=serio] dialog::backdrop{animation:none;transition:none}
+@media(prefers-reduced-motion:reduce){dialog::backdrop{animation:none!important;transition:none!important}}
+.leaving{position:fixed!important;margin:0!important;z-index:20;pointer-events:none;color:var(--ink)}

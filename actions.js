@@ -1,11 +1,7 @@
-import { randomBytes, randomUUID, createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
-export const AGENTS = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', kimi: 'Kimi', gemini: 'Gemini CLI', bot: 'Outro agente' };
+export const AGENTS = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', kimi: 'Kimi', gemini: 'Gemini CLI', bot: 'Another agent' };
 export const LEASE = 30 * 60e3;
 export const MAX_FILE = 10e6;
-export const hashKey = key => createHash('sha256').update(key).digest('hex');
+const randomUUID = () => crypto.randomUUID();
 
 export class Refused extends Error {}
 const refuse = text => { throw new Refused(text); };
@@ -208,20 +204,19 @@ export const createActions = store => {
   });
 
   define('attach_file', 'Attach a file, sent as base64. Up to 10 MB.', object({ task: id, name: name(200), type: text(100), base64: text(14e6) }, ['task', 'name', 'base64']), async (i, who, ctx) => {
-    const t = held(who, i.task), bytes = Buffer.from(i.base64, 'base64');
+    const t = held(who, i.task), bytes = store.decode(i.base64);
     if (!bytes.length || bytes.length > MAX_FILE) refuse('The file is empty or larger than 10 MB');
     const f = { id: randomUUID(), name: i.name, size: bytes.length, type: i.type || 'application/octet-stream' };
-    await Bun.write(join(store.files, f.id), bytes);
+    await store.writeFile(f.id, bytes);
     const fresh = held(who, i.task);
     fresh.files.push(f);
     save(ctx, fresh);
     return f;
   }, { async: true });
   define('read_file', 'Read an attachment. Text comes as text, anything else as base64.', object({ task: id, file: id }, ['task', 'file']), async (i, who) => {
-    const f = taskFor(who, i.task).files.find(x => x.id === i.file && !x.gone), path = f && join(store.files, f.id);
-    if (!f || !existsSync(path)) refuse('Attachment was not found');
-    const bytes = Buffer.from(await Bun.file(path).arrayBuffer());
-    return /^text\/|json|xml/.test(f.type) ? { ...f, text: bytes.toString() } : { ...f, base64: bytes.toString('base64') };
+    const f = taskFor(who, i.task).files.find(x => x.id === i.file && !x.gone), bytes = f && await store.readFile(f.id);
+    if (!bytes) refuse('Attachment was not found');
+    return /^text\/|json|xml/.test(f.type) ? { ...f, text: new TextDecoder().decode(bytes) } : { ...f, base64: store.encode(bytes) };
   }, { read: true, async: true });
   const mark = gone => (i, who, ctx) => {
     const t = held(who, i.task), f = t.files.find(x => x.id === i.file) || refuse('Attachment was not found');
@@ -265,8 +260,8 @@ export const createActions = store => {
     apply(t);
     return show(save(ctx, t));
   };
-  define('approve_task', 'Approve the work of an AI agent and mark the task as done.', one, review('aprovou o trabalho de', t => { t.column = store.board(t.board).columns.length - 1; t.agentState = 'waiting'; }), { human: true });
-  define('send_back', 'Send a reviewed task back to its AI agent.', one, review('devolveu para', t => { t.agentState = 'waiting'; }), { human: true });
+  define('approve_task', 'Approve the work of an AI agent and mark the task as done.', one, review('approved the work of', t => { t.column = store.board(t.board).columns.length - 1; t.agentState = 'waiting'; }), { human: true });
+  define('send_back', 'Send a reviewed task back to its AI agent.', one, review('sent the task back to', t => { t.agentState = 'waiting'; }), { human: true });
 
   const chatFor = (who, key) => { const c = store.chat(key); if (!c || c.person !== who.person) refuse(`Conversation ${key} was not found`); return c; };
   define('list_chats', 'List your conversations with dodo, newest first.', object({}), (_, who) => store.chats(who.person).map(({ messages, ...c }) => c), { read: true, human: true });
@@ -286,8 +281,8 @@ export const createActions = store => {
   define('list_agents', 'List connected AI agents.', object({}), () => store.agents(), { read: true, human: true });
   define('connect_agent', 'Create the access key of an AI agent. The key is shown once and replaces the previous one.', object({ kind: { type: 'string', enum: Object.keys(AGENTS) }, boards: listOf(id) }, ['kind', 'boards']), (i, who) => {
     i.boards.forEach(b => boardFor(who, b));
-    const key = 'dodo_' + randomBytes(24).toString('base64url');
-    store.saveAgent(i.kind, hashKey(key), i.boards);
+    const key = store.newKey();
+    store.saveAgent(i.kind, key, i.boards);
     return { key };
   }, { human: true });
   define('update_agent', 'Choose which boards an AI agent can use.', object({ kind: { type: 'string', enum: Object.keys(AGENTS) }, boards: listOf(id) }, ['kind', 'boards']), i => { if (!store.limitAgent(i.kind, i.boards)) refuse('This agent is not connected'); return store.agents(); }, { human: true });

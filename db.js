@@ -1,7 +1,10 @@
 import { Database } from 'bun:sqlite';
-import { mkdirSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { seed } from './seed.js';
+
+export const hashKey = key => createHash('sha256').update(key).digest('hex');
 
 export const openDb = dir => {
   const files = join(dir, 'files');
@@ -20,6 +23,12 @@ export const openDb = dir => {
   const plan = b => b && { off: [], fields: [], modules: [], projects: [], sprints: [], ...b };
   const store = {
     db, files,
+    atomic: fn => db.transaction(fn).immediate(),
+    decode: text => Buffer.from(text, 'base64'),
+    encode: bytes => Buffer.from(bytes).toString('base64'),
+    writeFile: (id, bytes) => Bun.write(join(files, id), bytes),
+    readFile: async id => existsSync(join(files, id)) ? new Uint8Array(await Bun.file(join(files, id)).arrayBuffer()) : null,
+    newKey: () => 'dodo_' + randomBytes(24).toString('base64url'),
     rev: () => db.query("INSERT INTO meta VALUES ('rev', 1) ON CONFLICT (key) DO UPDATE SET value = value + 1 RETURNING value").get().value,
     boards: () => db.query('SELECT * FROM boards ORDER BY rowid').all().map(read).map(plan),
     board: id => plan(read(db.query('SELECT * FROM boards WHERE id = ?').get(id))),
@@ -34,7 +43,7 @@ export const openDb = dir => {
     saveChat: ({ id, person, at, gone = 0, ...doc }) => db.query('INSERT INTO chats VALUES ($id, $person, $at, $gone, $doc) ON CONFLICT (id) DO UPDATE SET at = $at, gone = $gone, doc = $doc').run({ id, person, at, gone, doc: JSON.stringify(doc) }),
     agents: () => db.query('SELECT kind, boards, seen FROM agents').all().map(a => ({ ...a, boards: JSON.parse(a.boards) })),
     agentByHash: hash => { const a = db.query('SELECT kind, boards FROM agents WHERE hash = ?').get(hash); return a && { kind: a.kind, boards: JSON.parse(a.boards) }; },
-    saveAgent: (kind, hash, boards) => db.query('INSERT INTO agents VALUES ($kind, $hash, $boards, NULL) ON CONFLICT (kind) DO UPDATE SET hash = $hash, boards = $boards').run({ kind, hash, boards: JSON.stringify(boards) }),
+    saveAgent: (kind, key, boards) => db.query('INSERT INTO agents VALUES ($kind, $hash, $boards, NULL) ON CONFLICT (kind) DO UPDATE SET hash = $hash, boards = $boards').run({ kind, hash: hashKey(key), boards: JSON.stringify(boards) }),
     limitAgent: (kind, boards) => db.query('UPDATE agents SET boards = $boards WHERE kind = $kind').run({ kind, boards: JSON.stringify(boards) }).changes,
     seeAgent: kind => db.query('UPDATE agents SET seen = $seen WHERE kind = $kind').run({ kind, seen: new Date().toISOString() }),
     dropAgent: kind => db.query('DELETE FROM agents WHERE kind = ?').run(kind),
@@ -43,6 +52,6 @@ export const openDb = dir => {
       set: (key, value) => { db.query('INSERT INTO mod_data VALUES ($mod, $key, $value) ON CONFLICT (mod, key) DO UPDATE SET value = $value').run({ mod, key, value: JSON.stringify(value) }); }
     })
   };
-  if (!store.boards().length) db.transaction(() => seed(store))();
+  if (!store.boards().length) db.transaction(() => seed(store, process.env.DODO_LANG))();
   return store;
 };

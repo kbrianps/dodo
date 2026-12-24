@@ -9,7 +9,22 @@ const key = v => JSON.stringify(v);
 
 export const newId = letter => letter + [...crypto.getRandomValues(new Uint8Array(9))].map(b => (b % 36).toString(36)).join('');
 
-export const createSync = ({ state, agents, busy, refresh, people, chats, mods, modded, news, online, failed }) => {
+const post = async (path, body, headers = {}, keepalive = false) => { const r = await fetch(path, { method: 'POST', headers, body, keepalive }); if (r.status >= 500) throw new Error(r.status); return r.json(); };
+export const server = {
+  state: async () => (await fetch('/api/state')).json(),
+  run: (ops, keepalive) => post('/api/run', JSON.stringify(ops), { 'content-type': 'application/json' }, keepalive),
+  upload: (task, file) => post(`/api/files?task=${task}&name=${encodeURIComponent(file.name)}`, file, { 'content-type': file.type || 'application/octet-stream' }),
+  fileUrl: (task, f) => `/files/${task}/${f.id}`,
+  listen: ({ hello, change, mods, lost }) => {
+    const es = new EventSource('/api/events');
+    es.addEventListener('hello', ev => hello(JSON.parse(ev.data)));
+    es.addEventListener('change', ev => change(JSON.parse(ev.data)));
+    es.addEventListener('mods', mods);
+    es.onerror = lost;
+  }
+};
+
+export const createSync = ({ link, state, agents, busy, refresh, people, chats, mods, modded, news, online, failed }) => {
   const base = new Map(), boards = new Map();
   let sent = new Map(), sending = false, timer, later = [], ready = false;
 
@@ -91,7 +106,7 @@ export const createSync = ({ state, agents, busy, refresh, people, chats, mods, 
       if (fresh.length) news(k, fresh);
       const known = sentNow?.fileIds || was?.files.map(f => f.id) || [];
       const kept = k.f.filter(f => !known.includes(f.id) && !t.files.some(x => x.id === f.id));
-      const files = t.files.filter(f => !known.includes(f.id) || k.f.some(x => x.id === f.id)).map(f => ({ id: f.id, n: f.name, s: size(f.size), url: `/files/${t.id}/${f.id}`, img: /^image\/(png|jpeg|gif|webp)$/.test(f.type), big: k.f.find(x => x.id === f.id)?.big || false }));
+      const files = t.files.filter(f => !known.includes(f.id) || k.f.some(x => x.id === f.id)).map(f => ({ id: f.id, n: f.name, s: size(f.size), url: link.fileUrl(t.id, f), img: /^image\/(png|jpeg|gif|webp)$/.test(f.type), big: k.f.find(x => x.id === f.id)?.big || false }));
       files.push(...kept);
       if (key(files) !== key(k.f)) { k.f = files; changed = true; }
       base.set(t.id, t);
@@ -133,15 +148,13 @@ export const createSync = ({ state, agents, busy, refresh, people, chats, mods, 
     }
     let wait = 0;
     try {
-      const res = await fetch('/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ops) });
-      if (!res.ok) throw new Error(res.status);
-      const { results, changes } = await res.json();
+      const { results, changes } = await link.run(ops);
       online(true);
       if (changes) take(changes);
       const bad = results.find(r => r.error);
       if (bad) {
         console.error('dodo refused a change:', bad.error);
-        const full = await (await fetch('/api/state')).json();
+        const full = await link.state();
         refresh(() => { reset(full); return true; });
         failed(bad.error);
       }
@@ -153,7 +166,7 @@ export const createSync = ({ state, agents, busy, refresh, people, chats, mods, 
   const queue = (ms = 60) => { clearTimeout(timer); timer = setTimeout(push, ms); };
   const run = async (action, input = {}) => {
     try {
-      const { results: [r], changes } = await (await fetch('/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify([{ action, input }]) })).json();
+      const { results: [r], changes } = await link.run([{ action, input }], true);
       if (changes) take(changes);
       if (r.error) { failed(r.error); return null; }
       return r.result;
@@ -161,28 +174,25 @@ export const createSync = ({ state, agents, busy, refresh, people, chats, mods, 
   };
   const upload = async (task, file) => {
     try {
-      const res = await fetch(`/api/files?task=${task}&name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'content-type': file.type || 'application/octet-stream' }, body: file });
-      const body = await res.json();
-      if (!res.ok) return failed(body.error);
+      const body = await link.upload(task, file);
+      if (body.error) return failed(body.error);
       take(body.changes);
     } catch { online(false); }
   };
   const flush = async () => { for (let i = 0; i < 100 && (sending || !busy() && diff().length); i++) { await push(); await new Promise(r => setTimeout(r, 20)); } };
-  const open = () => new Promise(done => {
-    const es = new EventSource('/api/events');
-    es.addEventListener('hello', ev => {
-      const full = JSON.parse(ev.data);
+  const open = () => new Promise((done, stop) => Promise.resolve(link.listen({
+    hello: full => {
       online(true);
       if (!ready) { people(full.people); reset(full); ready = true; mods(full.mods); done(); return; }
       const alive = new Set(full.tasks.map(t => t.id));
       take({ ...full, gone: [...base.keys()].filter(id => !alive.has(id)) });
       queue();
       chats();
-    });
-    es.addEventListener('change', ev => { const change = JSON.parse(ev.data); if (change.chats) chats(); take(change); });
-    es.addEventListener('mods', () => modded());
-    es.onerror = () => online(false);
-  });
+    },
+    change: change => { if (change.chats) chats(); take(change); },
+    mods: () => modded(),
+    lost: () => online(false)
+  })).catch(stop));
   addEventListener('beforeunload', ev => { if (ready && diff().length) { push(); ev.preventDefault(); } });
   return { open, queue, run, upload, flush };
 };

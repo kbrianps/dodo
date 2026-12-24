@@ -1,4 +1,4 @@
-import { createSync, newId } from './sync.js';
+import { createSync, newId, server } from './sync.js';
 import { plan as hum, speak, mourn } from './voice.js';
 import { drop as feathers } from './feathers.js';
 import { TABS, PRESETS, partsOf, pack, unpack, random, move, paint as portrait } from './avatar.js';
@@ -9,6 +9,12 @@ import { createWelcome } from './welcome.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
+const LOCAL = root.dataset.store === 'browser';
+const REPO = 'https://github.com/kbrianps/dodo';
+if (LOCAL) for (const h of HELP) {
+  if (h.id === 'dados') h.x = tr('Only in this browser, on this device. Nothing goes to a server. Clearing the data of this site erases everything, so download a copy now and then in Settings, Your data.');
+  if (h.id === 'agentes' || h.id === 'criarmod') h.x += ' ' + tr('This needs dodo running on a computer.');
+}
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const less = matchMedia('(prefers-reduced-motion:reduce)');
 let prefs = { name: '', color: '#00707c', motion: true, voice: true, alerts: false, feathers: true, words: true, mods: {} };
@@ -159,7 +165,7 @@ const ICON = {
 };
 const agentOf = k => k.p.find(p => AGENTS[p]);
 const names = () => Object.values(PEOPLE).map(p => p[0]).filter(n => n !== tr('Another agent')).sort((a, b) => b.length - a.length);
-const eventText = text => { const moved = /^(moved to |handed the task to )(.+)$/.exec(text); return moved ? tr(moved[1]) + moved[2] : tr(text); };
+const eventText = text => { const moved = /^(moved to |handed the task to |approved the work of |sent the task back to )(.+)$/.exec(text); return moved ? tr(moved[1]) + moved[2] : tr(text); };
 const rich = t => names().reduce((h, n) => h.replaceAll('@' + esc(n), `\u0001${esc(n)}\u0002`), esc(t)).replaceAll('\u0001', '<b class="at">@').replaceAll('\u0002', '</b>');
 const shownValue = (x, v) => x.type === 'date' ? short(v) : x.type === 'check' ? tr('yes') : x.type === 'number' ? v.toLocaleString(locale) : v;
 const tagsOf = k => !has(board(k.b), 'tags') ? [] : board(k.b).tags.filter(t => k.g.includes(t.id));
@@ -198,10 +204,10 @@ pages.push(
 );
 pages.push(
   { id: 'mods', low: true, name: 'Mods', icon: '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M10 4.5a2 2 0 0 1 4 0V7h4.5v4.5H16a2 2 0 0 0 0 4h2.5V20h-13V7H10z"/></svg>', count: () => 0, html: () => `<div class="modpage"><section><h2>${tr('Installed')}</h2>${mods.map(m => `<button class="switch" role="switch" aria-checked="${active(m.id)}" data-mod="${m.id}"${m.error ? ' disabled' : ''}><span>${esc(m.name)}<small>${esc(m.error ? tr('Turned off by an error: ') + m.error : m.about)}</small></span><i></i></button>`).join('') || '<p>' + tr('No mods installed.') + '</p>'}
-<div class="dropmod"><b>${tr('Install a mod')}</b><p>${tr('Drop the mod folder here. It arrives turned off, so you decide when to turn it on. A mod can access everything: install only those from people you trust.')}</p><button class="btn alt" data-do="pickMod">${tr('Choose folder')}</button></div></section>
-<section class="makemod"><h2>${tr('Create a mod')} ${tip('criarmod')}</h2><label>${tr('Name')}<input class="field" id="mod-name" maxlength="40" value="${esc(modName)}" placeholder="${tr('For example: Water counter')}" autocomplete="off"></label>
+${LOCAL ? '</section><section>' : `<div class="dropmod"><b>${tr('Install a mod')}</b><p>${tr('Drop the mod folder here. It arrives turned off, so you decide when to turn it on. A mod can access everything: install only those from people you trust.')}</p><button class="btn alt" data-do="pickMod">${tr('Choose folder')}</button></div></section>
+<section class="makemod">`}<h2>${tr('Create a mod')} ${tip('criarmod')}</h2>${LOCAL ? `<p>${tr('To install or create mods, run dodo on a computer.')} <a href="${REPO}" target="_blank" rel="noopener">${tr('See how to run it')}</a></p></section></div>` : `<label>${tr('Name')}<input class="field" id="mod-name" maxlength="40" value="${esc(modName)}" placeholder="${tr('For example: Water counter')}" autocomplete="off"></label>
 <div class="kinds">${Object.entries(KINDS).map(([id, [n, x]]) => `<button data-kind-of="${id}" aria-pressed="${modKind === id}"><b>${n}</b><span>${x}</span></button>`).join('')}</div><button class="btn" data-do="makeMod">${tr('Create with an example')}</button>
-<h2>${tr('Ask an AI')}</h2><label>${tr('What should it do?')}<textarea class="field" id="mod-idea" rows="3" maxlength="2000" placeholder="${tr('For example: a page with my habits and how many days in a row I kept each one')}">${esc(modIdea)}</textarea></label><button class="btn alt" data-do="askMod">${tr('Copy the request')}</button><p>${tr('Paste it into Claude Code, Codex or another agent open in your dodo folder. When it saves, the mod shows up here.')}</p></section></div>` },
+<h2>${tr('Ask an AI')}</h2><label>${tr('What should it do?')}<textarea class="field" id="mod-idea" rows="3" maxlength="2000" placeholder="${tr('For example: a page with my habits and how many days in a row I kept each one')}">${esc(modIdea)}</textarea></label><button class="btn alt" data-do="askMod">${tr('Copy the request')}</button><p>${tr('Paste it into Claude Code, Codex or another agent open in your dodo folder. When it saves, the mod shows up here.')}</p></section></div>`}` },
   { id: 'help', low: true, name: tr('Help'), icon: '', count: () => 0, html: () => `<div class="helpage${topic ? ' reading' : ''}"><div class="index"><input class="field" id="h-q" type="search" value="${esc(asked)}" placeholder="${tr('What do you want to do?')}" aria-label="${tr('Search help')}" autocomplete="off"><div id="h-list">${topics()}</div></div><article class="article">${article()}</article></div>` }
 );
 const mount = () => {
@@ -257,7 +263,20 @@ const keep = fn => {
     if (at && at[0] !== null && e?.setSelectionRange && e.type !== 'date') e.setSelectionRange(...at);
   }
 };
-const draw = () => { keep(render); entitle(); sync.queue(); };
+const spot = () => page ? `page ${page} ${page === 'help' ? topic : ''}` : `${S.b} ${S.view}`;
+let lastSpot = '', sieve = '';
+const arrive = last => {
+  if (calm.matches || drag) return;
+  const { ms, ease } = look(), far = 6 + ms / 28, box = $('page');
+  const parts = page === 'help' ? last.startsWith('page help') ? '.article' : '.index,.article' : page === 'mods' ? '.modpage>section' : '.hello,section>h2,.card,.rest-day,.tiles button';
+  const all = page ? pages.find(p => p.id === page)?.html ? [...box.querySelectorAll(parts)] : [...box.children] : S.view === 'list' ? cards() : [...$('board').children];
+  const step = page || S.view === 'list' ? ms / 14 : ms / 7;
+  all.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).forEach((e, i) => e.animate([{ transform: `translateY(${far}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms, delay: Math.min(i, 14) * step, fill: 'backwards', easing: ease }));
+  for (const e of box.querySelectorAll('.tiles .bar i')) e.animate([{ width: 0 }, { width: e.style.width }], { duration: ms * 2, delay: ms * .7, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  $('brief').querySelector('strong').animate([{ transform: 'translateY(-6px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms * .8, easing: 'ease-out' });
+  document.querySelector('#nav [aria-pressed=true]>:first-child')?.animate([{ transform: 'scale(.7)' }, { transform: 'none' }], { duration: ms, easing: ease });
+};
+const draw = () => { keep(render); entitle(); sync.queue(); sieve = JSON.stringify(filter()); const last = lastSpot; lastSpot = spot(); if (lastSpot !== last) arrive(last); };
 const live = b => b.sprints.find(x => !x.done && away(x.start) <= 0 && away(x.end) >= 0);
 const plans = b => {
   const part = (kind, key, title, line) => {
@@ -311,23 +330,57 @@ const render = () => {
   guide();
 };
 let tab = 0, drawn = null;
-const cards = () => [...$('board').querySelectorAll('.card')];
+const cards = () => [...$(page ? 'page' : 'board').querySelectorAll('.card')];
+const headings = () => page ? [...$('page').querySelectorAll('section>h2')] : [];
+const nameOf = e => e.dataset.id || 'h ' + e.firstChild.textContent;
+const pulse = e => e.animate([{ scale: 1 }, { scale: 1 + look().ms / 12000 }, { scale: 1 }], { duration: look().ms, easing: 'ease-in-out' });
+const touched = new Set();
+let places = new Map();
+const leaving = (gone, ms) => {
+  for (const { e, r } of gone) {
+    const k = find(e.dataset.id), done = k && isDone(k);
+    e.removeAttribute('data-id');
+    e.inert = true;
+    e.classList.add('leaving');
+    e.classList.toggle('done', !!done);
+    Object.assign(e.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.append(e);
+    if (done) {
+      e.querySelector('.check').setAttribute('aria-checked', 'true');
+      e.querySelector('.check svg').animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)' }, { transform: 'none' }], { duration: ms * .8, easing: 'ease-out' });
+    }
+    const end = done ? 'translateX(36px)' : 'scale(.94)';
+    e.animate([{ transform: 'none', opacity: 1 }, ...done ? [{ transform: 'none', opacity: 1, offset: .5 }] : [], { transform: end, opacity: 0 }], { duration: done ? ms * 1.6 : ms * .7, easing: 'ease-in', fill: 'forwards' }).finished.finally(() => e.remove());
+  }
+};
+const counts = () => new Map([...document.querySelectorAll('#nav button')].map(b => [b.dataset.page || b.dataset.board || b.dataset.plan + b.dataset.id, b.querySelector('small')]));
+const seen = r => r && r.bottom > -200 && r.top < innerHeight + 200;
 const change = fn => {
-  const was = new Map(cards().map(e => [e.dataset.id, e.getBoundingClientRect()]));
+  const from = spot(), filtered = sieve, numbers = new Map([...counts()].map(([id, e]) => [id, e?.textContent])), bars = [...document.querySelectorAll('.tiles .bar i')].map(e => e.style.width);
+  const was = new Map([...cards(), ...headings()].map(e => { const r = e.getBoundingClientRect(); return [nameOf(e), { e, r, text: seen(r) && e.textContent }]; }));
+  places = new Map([...was].map(([id, { r }]) => [id, r]));
   const x = $('board').scrollLeft;
   fn();
   draw();
   $('board').scrollLeft = x;
-  if (calm.matches) return;
+  if (calm.matches || from !== spot()) return;
   const { ms, ease } = look();
-  const seen = r => r && r.bottom > -200 && r.top < innerHeight + 200;
-  const moves = cards().map(e => [e, was.get(e.dataset.id), e.getBoundingClientRect()]).filter(([, a, z]) => seen(a) || seen(z));
+  const now = [...cards(), ...headings()], here = new Set(now.map(nameOf)), quick = drag || $('sheet').open;
+  const gone = [...was].filter(([id, { e, r }]) => e.dataset.id && !here.has(id) && seen(r)).map(([, v]) => v);
+  const wait = !quick && gone.some(({ e }) => { const k = find(e.dataset.id); return k && isDone(k); }) ? ms * .7 : 0;
+  const moves = now.map(e => [e, was.get(nameOf(e)), e.getBoundingClientRect()]).filter(([, a, z]) => seen(a?.r) || seen(z));
   for (const [e, a, z] of moves) {
     if (e.classList.contains('ghost')) continue;
-    if (!a) { if (e.dataset.id === fresh1) e.animate([{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms, easing: ease }); continue; }
-    const dx = a.left - z.left, dy = a.top - z.top;
-    if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)`, zIndex: dx ? 3 : 0 }, { transform: 'none', zIndex: dx ? 3 : 0 }], drag ? { duration: 150, easing: 'cubic-bezier(.2,.8,.2,1)' } : { duration: ms, easing: Math.hypot(dx, dy) > 160 ? 'cubic-bezier(.2,1.08,.4,1)' : ease });
+    if (!a) { if (e.dataset.id === fresh1) e.animate([{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms * 1.2, delay: 110, fill: 'backwards', easing: ease }); continue; }
+    const dx = a.r.left - z.left, dy = a.r.top - z.top;
+    if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)`, zIndex: dx ? 3 : 0 }, { transform: 'none', zIndex: dx ? 3 : 0 }], drag ? { duration: 150, easing: 'cubic-bezier(.2,.8,.2,1)' } : { duration: ms, delay: wait, fill: 'backwards', easing: Math.hypot(dx, dy) > 160 ? 'cubic-bezier(.2,1.08,.4,1)' : ease });
+    if (!e.dataset.id || drag) continue;
+    if (a.text && a.text !== e.textContent) touched.add(e.dataset.id);
+    if (!$('sheet').open && touched.delete(e.dataset.id)) pulse(e);
   }
+  if (!quick && gone.length <= 8 && filtered === sieve) leaving(gone, ms);
+  for (const [id, e] of counts()) if (e && numbers.has(id) && numbers.get(id) !== e.textContent) e.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: ms, easing: ease });
+  document.querySelectorAll('.tiles .bar i').forEach((e, i) => { if (bars[i] && bars[i] !== e.style.width) e.animate([{ width: bars[i] }, { width: e.style.width }], { duration: ms * 1.5, easing: 'ease-out' }); });
 };
 let making = null;
 const kept = {};
@@ -340,13 +393,13 @@ const place = (k, c, before) => {
   S.k.splice(i, 0, k);
 };
 const finished = k => {
-  const el = $('board').querySelector(`[data-id="${k.id}"]`);
-  if (!el && (k.up || !filtering())) return;
+  const at = page && places.get(k.id), el = $(page ? 'page' : 'board').querySelector(`[data-id="${k.id}"]`);
+  if (!at && !el && (k.up || !filtering())) return;
   if (el && !calm.matches) el.querySelector('.check svg').animate([{ transform: 'scale(.6)' }, { transform: root.dataset.look === 'discreto' ? 'none' : 'scale(1.25)' }, { transform: 'none' }], { duration: look().ms, easing: 'ease-out' });
   const zero = mine().every(isDone);
   const small = innerWidth <= 760;
-  const r = ($('board').children[k.c] || el).getBoundingClientRect();
-  const party = { title: k.t, all: zero, x: zero || small ? innerWidth / 2 : r.left + 40, y: zero || small ? innerHeight / 2 : r.top + 70 };
+  const r = at || ($('board').children[k.c] || el).getBoundingClientRect();
+  const party = { title: k.t, all: zero, x: at ? r.left + 24 : zero || small ? innerWidth / 2 : r.left + 40, y: at ? r.top + 20 : zero || small ? innerHeight / 2 : r.top + 70 };
   if (!quiet()) {
     if (root.dataset.look === 'brincalhao') shed(party.x, party.y, party.all ? 26 : 9);
     else if (party.all && root.dataset.look === 'equilibrado') shed(party.x, party.y, 18);
@@ -366,10 +419,14 @@ const toast = (text, undo, label = tr('Undo')) => {
   $('toast').innerHTML = `<span>${esc(text)}</span>${undo ? `<button data-do="undo">${label}</button>` : ''}`;
   ($('sheet').open ? $('sheet') : document.body).append($('toast'));
   $('toast').hidden = false;
-  timer = setTimeout(() => { $('toast').hidden = true; }, 5000);
+  if (!calm.matches) $('toast').animate([{ transform: 'translateY(18px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: look().ms, easing: look().ease });
+  const mine1 = timer = setTimeout(async () => {
+    if (!calm.matches) await $('toast').animate([{ opacity: 1 }, { transform: 'translateY(10px)', opacity: 0 }], { duration: 140, easing: 'ease-in' }).finished.catch(() => {});
+    if (timer === mine1) $('toast').hidden = true;
+  }, 5000);
 };
 const goTab = c => { tab = c; if (S.view === 'list') return; const el = $('board').children[c]; $('board').scrollTo({ left: el.offsetLeft - 16, behavior: calm.matches ? 'auto' : 'smooth' }); };
-const showSheet = html => { const d = $('sheet'), box = $('sheet-in'), y = box.scrollTop; keep(() => { $('sheet-in').innerHTML = html; }); if (!d.open) { d.showModal(); box.scrollTop = 0; } else box.scrollTop = y; };
+const showSheet = html => { const d = $('sheet'), box = $('sheet-in'), y = box.scrollTop, old = d.open ? [...box.querySelectorAll('.prop')].map(e => e.textContent) : []; keep(() => { $('sheet-in').innerHTML = html; }); if (!d.open) { d.showModal(); box.scrollTop = 0; } else box.scrollTop = y; const props = [...box.querySelectorAll('.prop')]; if (!calm.matches && props.length === old.length) props.forEach((e, i) => { if (e.textContent !== old[i]) e.animate([{ scale: .94 }, { scale: 1 }], { duration: look().ms, easing: look().ease }); }); };
 const dateText = v => !v ? tr('No date') : away(v) === 0 ? tr('Today') : away(v) === 1 ? tr('Tomorrow') : new Date(v + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 const dateProp = (id, name, v) => `<label class="prop"><span>${name}</span><b class="${v ? '' : 'none'}">${dateText(v)}</b><input type="date" id="${id}" value="${v}"></label>`;
 const prop = (id, name, value, blank, wide) => `<button class="prop${wide ? ' wide' : ''}" data-prop="${id}" aria-haspopup="menu"><span>${name}</span><b class="${value ? '' : 'none'}">${value || blank}</b></button>`;
@@ -461,8 +518,8 @@ const pick = (kind, q = '') => {
   }
   if (kind === 'who') {
     const row = ([id, p]) => [p[0], () => { if (AGENTS[id]) { const had = k.p.includes(id); k.p = k.p.filter(x => !AGENTS[x]); k.a = {}; if (!had) { k.a[id] = 'espera'; k.p.push(id); } again(); } else flip('p', id)(); }, k.p.includes(id) ? tick : '', '', '', face(id)];
-    const all = Object.entries(PEOPLE);
-    return under(at, [...(board(k.b).team ? [...all.filter(([id]) => !AGENTS[id]).map(row), '-', tr('AI agents')] : []), ...all.filter(([id]) => AGENTS[id]).map(row)]);
+    const all = Object.entries(PEOPLE).filter(([id]) => !LOCAL || !AGENTS[id] || k.p.includes(id));
+    return under(at, [...(board(k.b).team ? [...all.filter(([id]) => !AGENTS[id]).map(row), ...all.some(([id]) => AGENTS[id]) ? ['-', tr('AI agents')] : []] : []), ...all.filter(([id]) => AGENTS[id]).map(row)]);
   }
   const b = board(k.b), same = v => v.trim().toLowerCase();
   under(at, b.tags.map(t => [t.n, flip('g', t.id), k.g.includes(t.id) ? tick : '', '', t.c]), {
@@ -655,9 +712,9 @@ const settings = async () => {
 <div><h3>${tr('Theme')}</h3><div class="opts">${tones().map(([id, [n, bg]]) => `<button data-tone="${id}" aria-pressed="${hue() === id}"><i style="background:${bg || tint}"></i>${n}</button>`).join('')}</div></div>
 <div><h3>${quiet() ? tr('Motion') : tr('Motion, sound and humour')}</h3>${[['motion', tr('Animations')], ...quiet() ? [] : [['voice', tr('The dodo\'s voice')], ['feathers', tr('Feathers when celebrating')], ['words', tr('Puns in notices, such as “Dodone”')]]].map(([k, n]) => `<button class="switch" role="switch" aria-checked="${prefs[k]}" data-pref="${k}"><span>${n}</span><i></i></button>`).join('')}</div>
 <div><h3>${tr('System notifications')} ${tip('avisos')}</h3><button class="switch" role="switch" aria-checked="${alerting()}" data-do="alerts"><span>${tr('Notify me on this computer')}<small style="display:block;color:var(--soft)">${tr('Mentions, comments, reviews and what is due today')}</small></span><i></i></button></div>
-<div><h3>${tr('AI agents')}</h3>${Object.entries(AGENTS).map(([id, g]) => { const c = on.find(x => x.kind === id); return `<div class="agentrow">${face(id)}<span>${g[0]}<small>${c ? `${tr('Connected')}${c.seen ? tr(', last seen ') + new Date(c.seen).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : tr(', not used yet')}` : tr('Not connected')}</small></span><button class="btn alt" data-agent="${id}">${c ? tr('Manage') : tr('Connect')}</button></div>`; }).join('')}</div>
+${LOCAL ? `<div><h3>${tr('Your data')}</h3><p class="fine">${tr('Everything is saved only in this browser. Clearing the data of this site erases it, so keep a copy.')}</p><div class="opts"><button class="btn alt" data-do="backup">${tr('Download a copy')}</button><button class="btn alt" data-do="restore">${tr('Restore a copy')}</button></div></div>` : ''}<div><h3>${tr('AI agents')}</h3>${LOCAL ? `<p class="fine">${tr('Agents work on dodo when it runs on a computer.')} <a href="${REPO}" target="_blank" rel="noopener">${tr('See how to run it')}</a></p>` : Object.entries(AGENTS).map(([id, g]) => { const c = on.find(x => x.kind === id); return `<div class="agentrow">${face(id)}<span>${g[0]}<small>${c ? `${tr('Connected')}${c.seen ? tr(', last seen ') + new Date(c.seen).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : tr(', not used yet')}` : tr('Not connected')}</small></span><button class="btn alt" data-agent="${id}">${c ? tr('Manage') : tr('Connect')}</button></div>`; }).join('')}</div>
 <div><h3>Mods ${tip('mods')}</h3><button class="btn alt" data-do="modsPage">${tr('Open the Mods page')}</button></div>
-<p class="fine">${tr('Name, picture, colour and agents are kept on the server. Language, style, size, theme and active mods are kept in this browser.')}</p></div>`);
+<p class="fine">${LOCAL ? '' : tr('Name, picture, colour and agents are kept on the server. Language, style, size, theme and active mods are kept in this browser.')}</p></div>`);
 };
 let agentBoards = [];
 const agentSheet = async (kind, key = '', same = false) => {
@@ -703,7 +760,7 @@ const news = (k, list) => {
     if (c.author === 'v') continue;
     const who = PEOPLE[c.author]?.[0] || tr('Someone');
     if (c.event ? /asked for review|revisão/.test(c.text) : c.text.includes('@' + PEOPLE.v[0])) alertMe(tr(c.event ? '{who} asked for your review' : '{who} mentioned you', { who }), c.event ? k.t : `${k.t}\n${c.text}`, c.id, k.id);
-    else if (!c.event && own) alertMe(`${who} comentou`, `${k.t}\n${c.text}`, c.id, k.id);
+    else if (!c.event && own) alertMe(tr('{who} commented', { who }), `${k.t}\n${c.text}`, c.id, k.id);
   }
 };
 const daily = () => {
@@ -788,7 +845,7 @@ const openAts = field => {
   const hit = /(?:^|\s)@([^@\n]{0,20})$/.exec(field.value.slice(0, field.selectionStart));
   const plain = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const team = board(find(openId).b).team;
-  const list = hit ? Object.entries(PEOPLE).filter(([id, p]) => id !== 'bot' && (team || AGENTS[id] || id === 'v') && plain(p[0]).startsWith(plain(hit[1]))) : [];
+  const list = hit ? Object.entries(PEOPLE).filter(([id, p]) => id !== 'bot' && (team || AGENTS[id] || id === 'v') && !(LOCAL && AGENTS[id]) && plain(p[0]).startsWith(plain(hit[1]))) : [];
   if (!list.length) return closeAts();
   atField = field;
   const m = $('ats'), at = field.getBoundingClientRect();
@@ -1025,6 +1082,14 @@ const act = {
   },
   hush: () => hush(),
   modsPage: () => goPage('mods'),
+  backup: async () => {
+    await sync.flush();
+    const url = URL.createObjectURL(await link.backup());
+    Object.assign(document.createElement('a'), { href: url, download: `dodo-${iso(0)}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  },
+  restore: () => showSheet(`<div class="sheet"><div class="top"><h2 style="font-size:20px">${tr('Restore a copy')}</h2><button class="x" data-do="close" aria-label="${tr('Close')}">${CROSS}</button></div><p>${tr('The copy replaces every board, task and file saved in this browser. This cannot be undone.')}</p><button class="btn" data-do="pickCopy">${tr('Choose the copy and replace')}</button><button class="btn alt" data-do="settings">${tr('Back')}</button></div>`),
+  pickCopy: () => $('f-copy').click(),
   pickMod: () => $('f-mod').click(),
   makeMod: async () => { const id = slug(modName); if (!id) { $('mod-name').focus(); return toast(tr('Give the mod a name')); } prefs.mods[id] = true; save('dodo-prefs', JSON.stringify(prefs)); if (await install(id, template(modKind, modName.trim()))) save('dodo-notice', tr('Ready. Edit mods/{file} and watch it change here', { file: `${id}/${modKind === 'style' ? 'style.css' : 'client.js'}` })); },
   askMod: () => { if (!modIdea.trim()) { $('mod-idea').focus(); return toast(tr('Write what the mod should do')); } navigator.clipboard.writeText(request(modIdea, slug(modName) || 'my-mod')).then(() => toast(tr('Request copied')), () => toast(tr('Could not copy'))); },
@@ -1269,10 +1334,10 @@ const loadMods = async list => {
   for (const { id, client, style, error } of list) {
     const m = { id, name: id, about: '', error };
     mods.push(m);
-    if (style) (styles[id] ||= document.head.appendChild(document.createElement('style'))).textContent += await fetch(`/mods/${id}/style.css`).then(r => r.text()).catch(() => '');
+    if (style) (styles[id] ||= document.head.appendChild(document.createElement('style'))).textContent += await fetch(`./mods/${id}/style.css`).then(r => r.text()).catch(() => '');
     if (!client) { if (style) m.about = tr('Changes only the looks.'); else mods.splice(mods.indexOf(m), 1); continue; }
     try {
-      const mod = await import(`/mods/${id}/client.js`);
+      const mod = await import(`./mods/${id}/client.js`);
       Object.assign(m, { name: translate(mod.name || id, null, mod.pt), about: translate(mod.about || '', null, mod.pt), off: !!mod.off });
       await mod.default({
         api: 1,
@@ -1326,7 +1391,7 @@ const speakUp = (text, buttons, mod) => {
 };
 const useLook = id => { if (id === 'serio' && !quiet() && prefs.voice) mourn(); root.dataset.look = id; save('dodo-look', id); if (location.hash) history.replaceState(null, '', '#' + id); paint(); draw(); };
 const welcome = createWelcome({
-  box: $('welcome'), face: () => dodo(), esc, looks: LOOKS, agents: AGENTS, agentFace: face, exampleName: id => EXAMPLES[id].name,
+  box: $('welcome'), face: () => dodo(), esc, looks: LOOKS, agents: LOCAL ? null : AGENTS, agentFace: face, exampleName: id => EXAMPLES[id].name,
   quiet, say: chirp, still: () => calm.matches, look: () => root.dataset.look, setLook: useLook,
   voice: () => prefs.voice, setVoice: on => { prefs.voice = on; save('dodo-prefs', JSON.stringify(prefs)); },
   name: () => prefs.name,
@@ -1346,8 +1411,10 @@ const welcome = createWelcome({
     else toast(tr('Want to see how it works?'), () => act.tour(), tr('See the tutorial'));
   }
 });
+const offended = () => { $('net').textContent = tr('This browser did not let dodo save. Leave private browsing or allow site data, then reload.'); $('net').hidden = false; };
+const link = LOCAL ? await import('./browser.js').then(m => m.connect({ lang })).catch(error => { offended(); throw error; }) : server;
 const sync = createSync({
-  state: S, agents: AGENTS, busy: () => !!drag,
+  state: S, link, agents: AGENTS, busy: () => !!drag,
   refresh: fn => {
     if (!fn()) return;
     if (!board()) S.b = S.boards[0].id;
@@ -1363,15 +1430,24 @@ const sync = createSync({
   modded: () => { if ($('sheet').open || typing(document.activeElement)) toast(tr('The mods changed'), () => location.reload(), tr('Reload')); else location.reload(); },
   news: (k, list) => news(k, list),
   online: ok => { $('net').hidden = ok; },
-  failed: () => toast(tr('Could not save. The board went back to what is on the server'))
+  failed: () => toast(LOCAL ? tr('Could not save. This browser may be out of space') : tr('Could not save. The board went back to what is on the server'))
 });
 await sync.open();
 S.b = S.boards.at(-1).id;
 $('f-photo').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) crop(f); });
 for (const id of ['sheet', 'welcome']) new MutationObserver(entitle).observe($(id), { attributes: true, attributeFilter: ['open'], childList: true });
+$('f-copy').addEventListener('change', async ev => {
+  const f = ev.target.files[0];
+  ev.target.value = '';
+  if (!f) return;
+  try { await sync.flush(); await link.restore(f); } catch (error) { console.error(error); return toast(tr('This file is not a complete copy of dodo. Nothing changed')); }
+  save('dodo-notice', tr('Copy restored'));
+  save('dodo-welcomed', '1');
+  location.reload();
+});
 $('f-mod').addEventListener('change', ev => { const all = [...ev.target.files].map(file => ({ path: file.webkitRelativePath || file.name, file })); ev.target.value = ''; if (all.length) bring(all); });
-addEventListener('dragover', ev => { if (page === 'mods') ev.preventDefault(); });
-addEventListener('drop', async ev => { if (page !== 'mods') return; ev.preventDefault(); const all = (await Promise.all([...ev.dataTransfer.items].map(i => i.webkitGetAsEntry()).filter(Boolean).map(e => walk(e)))).flat(); if (all.length) bring(all); });
+addEventListener('dragover', ev => { if (page === 'mods' && !LOCAL) ev.preventDefault(); });
+addEventListener('drop', async ev => { if (page !== 'mods' || LOCAL) return; ev.preventDefault(); const all = (await Promise.all([...ev.dataTransfer.items].map(i => i.webkitGetAsEntry()).filter(Boolean).map(e => walk(e)))).flat(); if (all.length) bring(all); });
 try { page = localStorage.getItem('dodo-page') ?? 'home'; } catch { page = 'home'; }
 route();
 daily();

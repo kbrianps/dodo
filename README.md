@@ -4,6 +4,8 @@
 
 <p align="center">English | <a href="README.pt-BR.md">Português</a></p>
 
+<p align="center"><a href="https://dodo.kbrianps.com/app/"><b>Open it in your browser</b></a>, no account needed</p>
+
 <p align="center"><img src="site/shots/en/dodo.webp" width="900" alt="A dodo board in the Dodo theme"></p>
 
 - **Simple.** Press `N`, type, press Enter. Dates, tags, subtasks, checklists, files and comments are there when you want them.
@@ -21,6 +23,19 @@
 ## Status
 
 Works today for one person, on a computer or phone, with live updates across screens. Not built yet: accounts, invites and AI answers in the chat. The people on the sample board are examples.
+
+## In the browser or on a computer
+
+| | [In the browser](https://dodo.kbrianps.com/app/) | On your computer or server |
+| --- | --- | --- |
+| Install | Nothing | [Bun](https://bun.sh) |
+| Data | Only in that browser (IndexedDB) | `data/` folder |
+| Boards, tasks, attachments, themes, help | Yes | Yes |
+| The three mods that come with dodo | Yes | Yes |
+| Your own mods | No | Yes |
+| AI agents over MCP | No | Yes |
+
+In the browser, nothing is sent to a server. Clearing the data of the site erases everything, so download a copy now and then in Settings, Your data. The same place restores it, on this or another browser. Several tabs stay in step.
 
 ## Run
 
@@ -208,6 +223,7 @@ SQLite in `data/dodo.sqlite`, attachments in `data/files/`.
 
 - Plain HTML, CSS and JavaScript modules, no build step, no dependencies.
 - One Bun process with SQLite. The same program runs locally or in the cloud.
+- The browser version runs the same `actions.js` and `engine.js`, with IndexedDB in place of SQLite. A restored copy goes through the same checks as any action.
 - The screen changes first and then sends only the fields that changed. What you changed after sending always wins over the answer.
 - Requests from other sites and unknown host names are refused.
 - The focus outline shows only while someone uses the keyboard, so nothing looks selected with a mouse or touch.
@@ -216,14 +232,16 @@ SQLite in `data/dodo.sqlite`, attachments in `data/files/`.
 ## Files
 
 - `server.js`: HTTP, live updates and startup
-- `actions.js`: every action and its rules
+- `actions.js`: every action and its rules, for the server and the browser
+- `engine.js`: runs actions and reports what changed
+- `browser.js`: storage inside the browser, with copy and restore
 - `mcp.js`: MCP protocol
 - `mods.js`: loads, installs and watches mods
 - `db.js`, `seed.js`, `seed.pt.js`: storage and the sample boards
 - `public/`: `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the hum, `feathers.js` celebrations, `app.css` styles
 - `mods/`: installed mods
 - `tests/`: server, agent, security and mod tests
-- `site/`: landing page. It also needs `avatar.js`, `i18n.js` and `pt.js` from `public/` beside it, which `.github/workflows/site.yml` copies
+- `site/`: landing page. `site/build.sh OUTPUT` copies it and the browser version to a folder, ready for any static host
 
 ## Contributing
 

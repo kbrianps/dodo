@@ -206,3 +206,16 @@ test('every text on the screen has a Portuguese translation', async () => {
   }
   expect(pt.map(h => [h.id, h.g, h.steps?.length, h.go?.[0], h.make])).toEqual(en.map(h => [h.id, h.g, h.steps?.length, h.go?.[0], h.make]));
 });
+
+test('the browser version is complete and needs no server', async () => {
+  const out = join(dir, 'site');
+  expect(Bun.spawnSync([join(import.meta.dir, '../site/build.sh'), out]).exitCode).toBe(0);
+  const app = join(out, 'app');
+  expect(readFileSync(join(app, 'index.html'), 'utf8')).toContain('data-store="browser"');
+  for (const { id } of JSON.parse(readFileSync(join(app, 'mods/list.json'), 'utf8'))) expect(await Bun.file(join(app, 'mods', id, 'client.js')).exists()).toBe(true);
+  for (const file of ['app.js', 'sync.js', 'browser.js', 'engine.js', 'actions.js', 'seed.js']) {
+    const source = readFileSync(join(app, file), 'utf8');
+    expect(source).not.toMatch(/from '(node|bun):|\bBun\.|\bBuffer\b|process\.env/);
+    for (const [, path] of source.matchAll(/from '\.\/([\w.-]+)'/g)) expect(await Bun.file(join(app, path)).exists()).toBe(true);
+  }
+});

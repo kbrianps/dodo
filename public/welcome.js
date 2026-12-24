@@ -11,8 +11,9 @@ const BOARD = { tech: 'software', design: 'criacao', content: 'conteudo', sales:
 export const createWelcome = ({ box, face, esc, looks, agents, agentFace, exampleName, quiet, say, still, look, setLook, voice, setVoice, name, finish }) => {
   let steps = [], at = 0, me, typing, awake = false;
 
-  const plan = () => ['name', 'place', ...me.place === 'home' ? [] : ['work', 'crowd'], 'agents', 'look', 'end'];
+  const plan = () => ['name', 'place', ...me.place === 'home' ? [] : ['work', 'crowd'], ...agents ? ['agents'] : [], 'look', 'end'];
   const board = () => me.place === 'study' ? 'estudos' : me.place === 'home' ? 'casa' : BOARD[me.work] || 'semana';
+  const after = () => me.place === 'home' ? AFTER_PLACE.home : me.crowd === 'team' ? tr('A flock! The more wings, the better.') : tr('Just the two of us, then!');
   const line = id => quiet() ? {
     name: tr('What should we call you?'),
     place: `${tr('Hello')}${me.name ? ', ' + me.name : ''}. ${tr('Where will you use dodo?')}`,
@@ -26,8 +27,8 @@ export const createWelcome = ({ box, face, esc, looks, agents, agentFace, exampl
     place: `${tr('Nice to meet you')}, ${me.name || tr('mysterious person')}! ${tr('Where will I help you?')}`,
     work: `${AFTER_PLACE[me.place] || ''} ${me.place === 'study' ? tr('What are you studying?') : tr('And what do you do?')}`,
     crowd: `${AFTER_WORK[me.work] || ''} ${tr('Will you use it alone or with other people?')}`,
-    agents: `${me.place === 'home' ? AFTER_PLACE.home : me.crowd === 'team' ? tr('A flock! The more wings, the better.') : tr('Just the two of us, then!')} ${tr('Do you use any AI agents?')}`,
-    look: `${me.agents.length ? tr('Nice! They can take tasks here.') : tr('That is fine, you can connect one later.')} ${tr('Now choose what I am like.')}`,
+    agents: `${after()} ${tr('Do you use any AI agents?')}`,
+    look: `${!agents ? after() : me.agents.length ? tr('Nice! They can take tasks here.') : tr('That is fine, you can connect one later.')} ${tr('Now choose what I am like.')}`,
     end: `${tr('All done')}${me.name ? ', ' + me.name : ''}! ${tr('Shall I set up a board to get you started?')}`
   })[id];
   const pick = (key, all) => `<div class="w-opts">${Object.entries(all).map(([id, n]) => `<button data-w="${key}" data-v="${id}" aria-pressed="${me[key] === id}">${n}</button>`).join('')}</div>`;
@@ -36,7 +37,7 @@ export const createWelcome = ({ box, face, esc, looks, agents, agentFace, exampl
     place: pick('place', PLACES),
     work: pick('work', me.place === 'study' ? STUDY : WORK),
     crowd: pick('crowd', CROWD),
-    agents: `<div class="w-opts">${Object.entries(agents).filter(([k]) => k !== 'bot').map(([k, a]) => `<button data-w="agents" data-v="${k}" aria-pressed="${me.agents.includes(k)}">${agentFace(k)}${a[0]}</button>`).join('')}</div><button class="w-go" data-w="next">${me.agents.length ? tr('Continue') : tr('None for now')}</button>`,
+    agents: `<div class="w-opts">${Object.entries(agents || {}).filter(([k]) => k !== 'bot').map(([k, a]) => `<button data-w="agents" data-v="${k}" aria-pressed="${me.agents.includes(k)}">${agentFace(k)}${a[0]}</button>`).join('')}</div><button class="w-go" data-w="next">${me.agents.length ? tr('Continue') : tr('None for now')}</button>`,
     look: `<div class="w-opts">${Object.entries(looks).map(([k, l]) => `<button data-w="look" data-v="${k}" aria-pressed="${me.look === k}">${l.name}</button>`).join('')}</div><p class="w-about">${looks[look()].about}</p><button class="w-go" data-w="next">${tr('This looks good')}</button>`,
     end: `<p class="w-about">${tr('Suggested board:')} <b>${esc(exampleName(board()))}</b>, ${tr('with a few example tasks.')}</p><div class="w-end"><button class="w-go" data-w="make">${tr('Create this board')}</button><button class="w-link" data-w="leave">${tr('Not now')}</button></div>`
   })[id];

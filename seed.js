@@ -1,15 +1,16 @@
 import { PT } from './seed.pt.js';
 
-const say = text => process.env.DODO_LANG === 'pt' ? PT[text] ?? text : text;
+let words = {};
+const say = text => words[text] ?? text;
 const INKS = ['#c2571a', '#2f7d4f', '#2e6fb0', '#8a5bb5', '#b8860b', '#b23b3b', '#5c6b73'];
-const BASE = [say('To do'), say('Doing'), say('Done')];
 const STATES = { espera: 'waiting', aceita: 'working', revisar: 'review' };
 const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 const list = a => a.map(([text, done]) => ({ text, done: !!done }));
 
-const people = [['v', say('You'), '#00707c'], ['l', 'Lívia', '#8a4b08'], ['c', 'Caio', '#4b5b9b'], ['m', 'Maria Antônia', '#7a3f63'], ['r', 'Rui', '#4d6632']];
+const people = () => [['v', say('You'), '#00707c'], ['l', 'Lívia', '#8a4b08'], ['c', 'Caio', '#4b5b9b'], ['m', 'Maria Antônia', '#7a3f63'], ['r', 'Rui', '#4d6632']];
 
 const samples = () => {
+  const BASE = [say('To do'), say('Doing'), say('Done')];
   let seq = 0;
   const task = (b, c, t, o = {}) => ({ id: 'k' + ++seq, b, c, t, ...o });
   const a = task('time', 0, say('Close the budget for the brand identity'), { g: ['g2', 'g1'], p: ['v', 'l'], s: iso(0), e: iso(0), chk: list([[say('Include taxes'), 1], [say('Check the printer\'s discount')]]), com: [{ p: 'l', t: say('The printer replied, the price dropped 8%.') }] });
@@ -37,9 +38,10 @@ const samples = () => {
   return { boards, tasks };
 };
 
-export const seed = store => {
+export const seed = (store, lang) => {
+  words = lang === 'pt' ? PT : {};
   const { boards, tasks } = samples(), at = new Date().toISOString();
-  for (const [id, name, color] of people) store.savePerson({ id, name, color });
+  for (const [id, name, color] of people()) store.savePerson({ id, name, color });
   for (const b of boards) store.saveBoard({ id: b.id, name: b.name, team: b.team, columns: b.cols, tags: b.tags.map(t => ({ id: t.id, name: t.n, color: t.c })) });
   tasks.forEach((k, i) => store.saveTask({
     id: k.id, board: k.b, column: k.c, title: k.t, notes: k.n || '', parent: k.up || '', assignees: k.p || [], agentState: STATES[Object.values(k.a || {})[0]] || '',
