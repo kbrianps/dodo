@@ -19,8 +19,9 @@
     } catch {}
     return carnival ? 'carnaval' : '';
   };
-  root.dataset.loading = read('dodo-welcomed') ? 'back' : 'first';
   root.dataset.today = today(new Date(), read('dodo-lang'));
+  if ('site' in root.dataset) return;
+  root.dataset.loading = read('dodo-welcomed') ? 'back' : 'first';
   if (root.dataset.loading === 'first') root.dataset.feast = root.dataset.today;
   try {
     const { look, paint, scheme, quiet, pick, feast, dress } = JSON.parse(read('dodo-paint'));

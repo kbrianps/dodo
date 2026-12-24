@@ -27,7 +27,7 @@ export const HOLIDAYS = {
     greet: tr('Happy June Festival'), asleep: tr('Shhh. The dodo ate too much corn cake.'), click: tr('Look out for the bonfire! Just kidding.'),
     hat: path('M9 12C9-10 45-10 45 12z', '#f0c869') + path('M9 5c12 4 24 4 36 0v7H9z', '#e0432f') + path('M-10 14c10-6 64-6 74 0-4 3-8 1-11 5-4-3-8 1-12-1-4 3-9 0-14 1-5-1-10 2-14-1-4 2-8-2-12 1-3-4-7-2-11-5z', '#dcae48') },
   halloween: { name: tr('Halloween'), swatch: 'linear-gradient(135deg,#3b2257 60%,#ff8a1f 60%)', colors: ['#ff8a1f', '#c79bff', '#ffd08a'], shape: solid('M8 7l.6-3 1.4 1.5L11.4 4 12 7c1-2 2.5-3.5 4.5-4 2 2.5 3.3 6 3.5 10-1.5-1.5-3-1.700-4.5-.5-1-1-2.5-1-3.5.5L10 16l-2-3c-1-1.5-2.5-1.5-3.5-.5C3 11.3 1.5 11.5 0 13 .2 9 1.5 5.5 3.5 3c2 .5 3.5 2 4.5 4z'),
-    greet: tr('Happy Halloween'), asleep: tr('Shhh. The dodo comes alive at midnight.'), click: tr('Boo! I am the ghost of an extinct bird.'),
+    greet: tr('Happy Halloween'), asleep: tr('Shhh. The dodo comes alive at midnight.'), click: tr('Boo! Did I scare you? A little?'),
     hat: path('M9 12L30-20c6-5 14-1 13 5-5-3-8 0-6 5l9 22z', '#1c1226', 'stroke="#8a5ad0" stroke-width="1.6"') + path('M10 6c11 4 23 4 34 0l2 7H7z', '#ff8a1f') + path('M-9 15c8-6 64-6 72 0-12 7-60 7-72 0z', '#1c1226', 'stroke="#8a5ad0" stroke-width="1.6"') },
   christmas: { name: tr('Christmas'), swatch: 'linear-gradient(135deg,#14563f 60%,#d0312a 60%)', colors: ['#ffffff', '#f2c14e', '#ff6b5e'], shape: line('M10 1v18M2 5.5l16 9M18 5.5l-16 9M7 3l3 3 3-3M7 17l3-3 3 3', 'currentColor', 1.8),
     greet: tr('Merry Christmas'), asleep: tr('Shhh. The dodo is waiting for Santa.'), click: tr('Ho ho... coo!'),

@@ -5,7 +5,7 @@ const SYSTEMS = {
   android: ['Android', tr('Android! I miss when versions were named after sweets.')], ios: ['iOS', tr('An Apple in your hand! How is the battery? I can wait.')], chromeos: ['ChromeOS', tr('A Chromebook! Light as a feather. I know feathers.')]
 };
 const BROWSERS = {
-  chrome: ['Chrome', tr('Chrome! How many tabs are open? You can tell me the truth.')], firefox: ['Firefox', tr('Firefox! A fox and a bird, what could go wrong?')], safari: ['Safari', tr('Safari! Good thing I was already extinct.')],
+  chrome: ['Chrome', tr('Chrome! How many tabs are open? You can tell me the truth.')], firefox: ['Firefox', tr('Firefox! A fox and a bird, what could go wrong?')], safari: ['Safari', tr('Safari! Did you bring binoculars?')],
   edge: ['Edge', tr('Edge! So you are the one who uses it.')], opera: ['Opera', tr('Opera! I only sing coo.')], brave: ['Brave', tr('Brave! So am I, until a cat shows up.')], samsung: ['Samsung Internet', tr('Samsung Internet! You like to be different.')]
 };
 const CITIES = { Sao_Paulo: 'São Paulo', Belem: 'Belém', Cuiaba: 'Cuiabá', Maceio: 'Maceió', Araguaina: 'Araguaína', Santarem: 'Santarém', Bogota: 'Bogotá', Asuncion: 'Asunción', Zurich: 'Zürich' };

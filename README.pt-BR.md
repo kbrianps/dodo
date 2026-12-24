@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.svg" width="380" alt="dodo"></p>
 
-<p align="center"><b>O dodô foi extinto. Suas tarefas são as próximas.</b><br>Um kanban simples para você, para o seu time e para os agentes de IA que trabalham com vocês.</p>
+<p align="center"><b>Um dodozinho que come as suas tarefas.</b><br>Um kanban simples para você, para o seu time e para os agentes de IA que trabalham com vocês.</p>
 
 <p align="center"><a href="README.md">English</a> | Português</p>
 

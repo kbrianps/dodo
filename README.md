@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.svg" width="380" alt="dodo"></p>
 
-<p align="center"><b>The dodo went extinct. Your tasks are next.</b><br>A simple kanban for you, your team and the AI agents that work with you.</p>
+<p align="center"><b>A little dodo that eats your tasks.</b><br>A simple kanban for you, your team and the AI agents that work with you.</p>
 
 <p align="center">English | <a href="README.pt-BR.md">Português</a></p>
 
@@ -245,7 +245,7 @@ SQLite in `data/dodo.sqlite`, attachments in `data/files/`.
 - `public/`: `start.js` loading screen, `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the coo, `feathers.js` celebrations, `holidays.js` holidays, `gossip.js` jokes about the browser, made on the spot and never sent, `app.css` styles
 - `mods/`: installed mods
 - `tests/`: server, agent, security and mod tests
-- `site/`: landing page. `site/build.sh OUTPUT` copies it and the browser version to a folder, ready for any static host
+- `site/`: landing page. `site/build.sh OUTPUT` copies it and the browser version to a folder, ready for any static host. `site/card.html` draws the link preview, which changes with the hour, the weekday and the holidays in Brasília time. GitHub Actions photographs it three times a day with `site/card.sh`, and `site/card.png` is the spare copy
 
 ## Contributing
 

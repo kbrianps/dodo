@@ -12,7 +12,7 @@ const BOARD = { tech: 'software', design: 'criacao', content: 'conteudo', sales:
 
 const CLICKS = [
   ['squawk', tr('Coo! That was a hello.')], ['hop', tr('Hey, that tickles!')], ['roll', tr('Wheee!')], ['dizzy', tr('Who is spinning the room?')], ['sneeze', tr('A... a... achoo! Sorry, feathers.')],
-  ['gulp', tr('Was that a task? Delicious.')], ['flip', tr('This is my good side. So is this one.')], ['grow', tr('I am huge. Well, medium.')], ['shiver', tr('Do not poke extinct animals!')], ['grow', tr('You know there are questions down there, right?')]
+  ['gulp', tr('Was that a task? Delicious.')], ['flip', tr('This is my good side. So is this one.')], ['grow', tr('I am huge. Well, medium.')], ['shiver', tr('Do not ruffle my feathers!')], ['grow', tr('You know there are questions down there, right?')]
 ];
 const FIRST = {
   name: ['squawk', tr('Mine is dodo. Easy to spell.')], place: ['hop', tr('I fit anywhere.')], work: ['gulp', tr('I eat tasks for a living.')], crowd: ['grow', tr('I already count as company.')],
@@ -108,7 +108,7 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
     waited += 1;
     if (!awake) { perform(bird, 'shiver'); bubble(tr('Psst. The button wakes me up.'), false); waited = WAITS.length; }
     else if (waited === 1) { perform(bird, 'squawk'); bubble(tr('Hey, are you still there?')); }
-    else if (waited === 2) { perform(bird, 'flip'); bubble(tr('No rush. I have been extinct for over 300 years.'), false); }
+    else if (waited === 2) { perform(bird, 'flip'); bubble(tr('No rush. I will hum something while you think.'), false); }
     else { dozing = true; box.querySelector('.w-say')?.remove(); bird.classList.add('asleep'); bird.insertAdjacentHTML('beforeend', ZZ); }
     wait();
   };

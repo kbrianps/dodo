@@ -1,5 +1,8 @@
 name: Site
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 8,15,21 * * *'
 permissions:
   contents: read
   pages: write
@@ -14,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: site/build.sh out
+      - run: site/card.sh out/card.png
+        continue-on-error: true
+        timeout-minutes: 3
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
