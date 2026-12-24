@@ -31,5 +31,5 @@ export const HOLIDAYS = {
     hat: path('M9 12L30-20c6-5 14-1 13 5-5-3-8 0-6 5l9 22z', '#1c1226', 'stroke="#8a5ad0" stroke-width="1.6"') + path('M10 6c11 4 23 4 34 0l2 7H7z', '#ff8a1f') + path('M-9 15c8-6 64-6 72 0-12 7-60 7-72 0z', '#1c1226', 'stroke="#8a5ad0" stroke-width="1.6"') },
   christmas: { name: tr('Christmas'), swatch: 'linear-gradient(135deg,#14563f 60%,#d0312a 60%)', colors: ['#ffffff', '#f2c14e', '#ff6b5e'], shape: line('M10 1v18M2 5.5l16 9M18 5.5l-16 9M7 3l3 3 3-3M7 17l3-3 3 3', 'currentColor', 1.8),
     greet: tr('Merry Christmas'), asleep: tr('Shhh. The dodo is waiting for Santa.'), click: tr('Ho ho... coo!'),
-    hat: path('M50 14C46-13 18-24 0-7-6-1-8 4-8 9c5-4 9-5 13-3v9z', '#d8332b') + path('M50 14C46-13 18-24 0-7c18-8 34 1 38 21z', '#b8241e') + dot(-8, 11, 6, '#fff') + `<rect x="-1" y="8.5" width="56" height="11" rx="5.5" fill="#fff" transform="rotate(-2 27 14)"/>` }
+    hat: path('M50 14C46-13 18-24 0-7-6-1-8 4-8 11l14 6z', '#d8332b') + path('M50 14C46-13 18-24 0-7c18-8 34 1 38 21z', '#b8241e') + dot(-8, 11, 6, '#fff') + `<rect x="-1" y="8.5" width="56" height="11" rx="5.5" fill="#fff" transform="rotate(-2 27 14)"/>` }
 };

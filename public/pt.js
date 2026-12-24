@@ -682,5 +682,9 @@ export const PT = {
   "My intelligence is natural.": "A minha inteligência é natural.",
   "I look good in all of them.": "Eu fico bem em todos.",
   "Go on, the orange button!": "Vai, o botão laranja!",
+  "Psst. The button wakes me up.": "Psiu. O botão me acorda.",
+  "Hey, are you still there?": "Ei, você ainda está aí?",
+  "No rush. I have been extinct for over 300 years.": "Sem pressa. Estou extinto há mais de 300 anos.",
+  "Huh? I was not sleeping!": "Hã? Eu não estava dormindo!",
   "Five more minutes...": "Só mais cinco minutinhos..."
 };

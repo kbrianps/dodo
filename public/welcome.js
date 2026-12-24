@@ -17,10 +17,11 @@ const FIRST = {
   name: ['squawk', tr('Mine is dodo. Easy to spell.')], place: ['hop', tr('I fit anywhere.')], work: ['gulp', tr('I eat tasks for a living.')], crowd: ['grow', tr('I already count as company.')],
   agents: ['dizzy', tr('My intelligence is natural.')], look: ['flip', tr('I look good in all of them.')], end: ['shiver', tr('Go on, the orange button!')]
 };
+const WAITS = [25000, 45000, 60000];
 const CHEERS = ['hop', 'squawk', 'flip', 'roll', 'grow'];
 
 export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents, agentFace, exampleName, quiet, say, still, look, setLook, voice, setVoice, name, finish }) => {
-  let steps = [], at = 0, me, typing, awake = false, clicks = 0, cheers = 0, poked = false, quieten;
+  let steps = [], at = 0, me, typing, awake = false, clicks = 0, cheers = 0, poked = false, quieten, idle, waited = 0, dozing = false;
   const met = new Set(), fall = document.createElement('div');
   fall.className = 'fall';
   fall.setAttribute('aria-hidden', 'true');
@@ -85,7 +86,7 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
     }
     box.prepend(fall);
   };
-  const bubble = text => {
+  const bubble = (text, aloud = true) => {
     clearTimeout(quieten);
     box.querySelector('.w-say')?.remove();
     const bird = box.querySelector('.w-bird'), out = document.createElement('p');
@@ -95,8 +96,32 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
     out.style.left = `${bird.offsetLeft + bird.offsetWidth * .74}px`;
     out.style.top = `${bird.offsetTop + bird.offsetHeight * .1}px`;
     out.textContent = text;
-    say(text, box);
-    quieten = setTimeout(() => out.remove(), 3200);
+    if (aloud) say(text, box);
+    quieten = setTimeout(() => out.remove(), aloud ? 3200 : 6000);
+  };
+  const ZZ = '<span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>';
+  const wait = () => { clearTimeout(idle); if (box.open && !quiet() && waited < WAITS.length) idle = setTimeout(nudge, WAITS[waited]); };
+  const nudge = () => {
+    if (document.hidden) return wait();
+    const bird = box.querySelector('.w-bird');
+    waited += 1;
+    if (!awake) { perform(bird, 'shiver'); bubble(tr('Psst. The button wakes me up.'), false); waited = WAITS.length; }
+    else if (waited === 1) { perform(bird, 'squawk'); bubble(tr('Hey, are you still there?')); }
+    else if (waited === 2) { perform(bird, 'flip'); bubble(tr('No rush. I have been extinct for over 300 years.'), false); }
+    else { dozing = true; box.querySelector('.w-say')?.remove(); bird.classList.add('asleep'); bird.insertAdjacentHTML('beforeend', ZZ); }
+    wait();
+  };
+  const back = () => {
+    if (dozing) {
+      const bird = box.querySelector('.w-bird');
+      bird.classList.remove('asleep');
+      bird.querySelector('.zz')?.remove();
+      perform(bird, 'hop');
+      bubble(tr('Huh? I was not sleeping!'));
+    }
+    dozing = false;
+    waited = 0;
+    wait();
   };
   const poke = () => {
     const bird = box.querySelector('.w-bird');
@@ -116,7 +141,7 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
   const draw = quietly => {
     const id = awake ? steps[at] : 'sleep';
     box.innerHTML = `<div class="w-top">${awake && at ? `<button data-w="back">${tr('Back')}</button>` : '<span></span>'}<div class="w-bar" role="progressbar" aria-label="${tr('Progress')}" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${awake ? at + 1 : 0}"><i style="width:${awake ? (at + 1) / steps.length * 100 : 0}%"></i></div>${quiet() ? '' : `<button class="w-sound" data-w="sound" aria-pressed="${voice()}" aria-label="${tr('The dodo\'s voice')}" title="${tr('The dodo\'s voice')}">${SOUND(voice())}</button>`}<button data-w="skip">${tr('Skip')}</button></div>
-<div class="w-main">${quiet() ? `<div class="w-bird">${face()}</div>` : `<button class="w-bird${awake ? '' : ' asleep'}" data-w="bird" aria-label="${awake ? tr('Tickle the dodo') : tr('Wake the dodo')}">${face()}${awake ? '' : '<span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>'}</button>`}<p class="w-line" tabindex="-1">${awake ? '' : HOLIDAYS[holiday()]?.asleep || tr('Shhh. The dodo is asleep.')}</p><div class="w-body">${awake ? body(id) : '<button class="w-go" data-w="wake">' + tr('Wake the dodo') + '</button><div class="w-langs">' + Object.entries(LANGS).map(([id, n]) => `<button data-lang="${id}" lang="${id}" aria-pressed="${lang === id}">${n}</button>`).join('') + '</div>'}</div></div>`;
+<div class="w-main">${quiet() ? `<div class="w-bird">${face()}</div>` : `<button class="w-bird${awake ? '' : ' asleep'}" data-w="bird" aria-label="${awake ? tr('Tickle the dodo') : tr('Wake the dodo')}">${face()}${awake ? '' : ZZ}</button>`}<p class="w-line" tabindex="-1">${awake ? '' : HOLIDAYS[holiday()]?.asleep || tr('Shhh. The dodo is asleep.')}</p><div class="w-body">${awake ? body(id) : '<button class="w-go" data-w="wake">' + tr('Wake the dodo') + '</button><div class="w-langs">' + Object.entries(LANGS).map(([id, n]) => `<button data-lang="${id}" lang="${id}" aria-pressed="${lang === id}">${n}</button>`).join('') + '</div>'}</div></div>`;
     festoon();
     if (!awake) return box.querySelector('.w-go').focus();
     if (quietly) { box.querySelector('.w-line').textContent = line(id); return; }
@@ -127,7 +152,7 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
   const go = n => { steps = plan(); at = Math.max(0, Math.min(steps.length - 1, at + n)); draw(); };
   const hop = () => { if (!still() && !quiet()) box.querySelector('.w-bird svg').animate([{ transform: 'none' }, { transform: 'scale(1.1,.86)' }, { transform: 'translateY(-26px) scale(.94,1.08)' }, { transform: 'scale(1.08,.9)' }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' }); };
   const wake = () => { awake = true; draw(); hop(); };
-  const close = made => { clearInterval(typing); clearTimeout(quieten); fall.replaceChildren(); delete fall.dataset.of; box.close(); finish(me, made); };
+  const close = made => { clearInterval(typing); clearTimeout(quieten); clearTimeout(idle); dozing = false; fall.replaceChildren(); delete fall.dataset.of; box.close(); finish(me, made); };
 
   box.addEventListener('click', ev => {
     const b = ev.target.closest('[data-w]');
@@ -149,6 +174,7 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
     cheer();
   });
   box.addEventListener('submit', ev => { ev.preventDefault(); ev.stopPropagation(); me.name = box.querySelector('#w-name').value.trim(); go(1); cheer(); });
+  for (const e of ['pointermove', 'pointerdown', 'keydown', 'input']) box.addEventListener(e, back, true);
   box.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
   for (const e of ['keydown', 'contextmenu']) box.addEventListener(e, ev => { ev.stopPropagation(); if (e === 'contextmenu') ev.preventDefault(); });
   box.addEventListener('pointermove', ev => {
@@ -166,6 +192,7 @@ export const createWelcome = ({ box, perform, holiday, face, esc, looks, agents,
     steps = plan();
     draw();
     box.showModal();
+    back();
     box.querySelector(awake ? '#w-name' : '.w-go').focus();
   };
 };
