@@ -64,6 +64,18 @@ Para abrir no celular, rode `DODO_HOST=0.0.0.0 DODO_PASSWORD=sua-senha bun serve
 
 **Cópia de segurança.** Feche o dodo e copie a pasta `data/`. Para começar do zero, tire essa pasta do lugar.
 
+## Extensão do navegador
+
+A pasta `extension/` transforma a página aberta em tarefa, no Chrome, Edge, Brave e outros navegadores Chromium. Ela ainda não está nas lojas:
+
+1. Baixe este repositório e abra `chrome://extensions`.
+2. Ligue o Modo do desenvolvedor, escolha Carregar sem compactação e aponte para a pasta `extension/`.
+3. Clique no dodô da barra ou aperte `Alt+Shift+D`. Uma janelinha abre com o título e o endereço preenchidos. Ela fecha quando você salva.
+
+Clique com o botão direito em um link ou texto selecionado para adicionar, ou no ícone do dodô para abrir as tarefas de hoje. A extensão lê só a página em que você a usa e não manda nada para um servidor. Se você roda o dodo em um computador, escreva o endereço dele nas opções da extensão.
+
+Qualquer página pode abrir o mesmo formulário com um link: `/app/#add?title=Comprar+leite&notes=Duas+garrafas`. Nada é salvo até você confirmar.
+
 ## Usar
 
 A página Ajuda, dentro do dodo, explica tudo para quem nunca usou um kanban, com quadros prontos para estudos, vendas, conteúdo, casa e mais.

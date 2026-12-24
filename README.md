@@ -66,6 +66,18 @@ To open it on your phone, run `DODO_HOST=0.0.0.0 DODO_PASSWORD=your-password bun
 
 Stop dodo and copy the `data/` folder. To start over, move that folder away.
 
+## Browser extension
+
+The `extension/` folder turns the page you are on into a task, in Chrome, Edge, Brave and other Chromium browsers. It is not in the stores yet:
+
+1. Download this repository and open `chrome://extensions`.
+2. Turn on Developer mode, choose Load unpacked and pick the `extension/` folder.
+3. Click the dodo in the toolbar, or press `Alt+Shift+D`. A small window opens with the title and the address filled in. It closes when you save.
+
+Right-click a link or a selected text to add it, or the dodo icon to open today's tasks. The extension reads only the page where you use it and sends nothing to a server. If you run dodo on a computer, type its address in the extension options.
+
+Any page can open the same form with a link: `/app/#add?title=Buy+milk&notes=Two+bottles`. Nothing is saved until you confirm.
+
 ## Use
 
 The Help page inside dodo explains everything for people who have never used a kanban, with ready boards for studying, sales, content, home and more.

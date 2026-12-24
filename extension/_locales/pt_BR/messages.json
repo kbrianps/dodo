@@ -1,0 +1,32 @@
+{
+  "about": {
+    "message": "Transforme a página aberta em uma tarefa do dodo."
+  },
+  "add": {
+    "message": "Adicionar esta página ao dodo"
+  },
+  "addText": {
+    "message": "Adicionar o texto selecionado ao dodo"
+  },
+  "addLink": {
+    "message": "Adicionar este link ao dodo"
+  },
+  "today": {
+    "message": "Abrir as tarefas de hoje"
+  },
+  "where": {
+    "message": "Onde fica o seu dodo?"
+  },
+  "hint": {
+    "message": "Deixe como está para usar o dodo deste navegador. Se você roda o dodo em um computador, escreva o endereço, como http://localhost:3636/"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "saved": {
+    "message": "Salvo"
+  },
+  "wrong": {
+    "message": "Use um endereço que comece com http ou https"
+  }
+}

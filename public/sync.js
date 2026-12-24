@@ -26,7 +26,7 @@ export const server = {
 
 export const createSync = ({ link, state, agents, busy, refresh, people, chats, mods, modded, news, online, failed }) => {
   const base = new Map(), boards = new Map();
-  let sent = new Map(), sending = false, timer, later = [], ready = false;
+  let sent = new Map(), sending = false, timer, later = [], ready = false, down = false;
 
   const order = () => {
     const by = new Map();
@@ -149,6 +149,7 @@ export const createSync = ({ link, state, agents, busy, refresh, people, chats, 
     let wait = 0;
     try {
       const { results, changes } = await link.run(ops);
+      down = false;
       online(true);
       if (changes) take(changes);
       const bad = results.find(r => r.error);
@@ -158,7 +159,7 @@ export const createSync = ({ link, state, agents, busy, refresh, people, chats, 
         refresh(() => { reset(full); return true; });
         failed(bad.error);
       }
-    } catch { online(false); wait = 2500; }
+    } catch { down = true; online(false); wait = 2500; }
     sent = new Map();
     sending = false;
     queue(wait);
@@ -179,7 +180,7 @@ export const createSync = ({ link, state, agents, busy, refresh, people, chats, 
       take(body.changes);
     } catch { online(false); }
   };
-  const flush = async () => { for (let i = 0; i < 100 && (sending || !busy() && diff().length); i++) { await push(); await new Promise(r => setTimeout(r, 20)); } };
+  const flush = async () => { down = false; for (let i = 0; i < 100 && !down && (sending || !busy() && diff().length); i++) { await push(); await new Promise(r => setTimeout(r, 20)); } return !diff().length; };
   const open = () => new Promise((done, stop) => Promise.resolve(link.listen({
     hello: full => {
       online(true);

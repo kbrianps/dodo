@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>dodo</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:20px;min-width:340px;max-width:520px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{box-sizing:border-box;width:100%;font:inherit;padding:8px 10px;border:1px solid #7d8b8e;border-radius:8px}
+p{margin:8px 0 16px}
+button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid #7d8b8e;border-radius:8px;cursor:pointer}
+#said{margin-left:10px}
+</style>
+<form id="form">
+<label for="home" data-word="where"></label>
+<input id="home" type="url" required spellcheck="false" aria-describedby="hint">
+<p id="hint" data-word="hint"></p>
+<button data-word="save"></button><span id="said" role="status"></span>
+</form>
+<script src="options.js"></script>
+</html>

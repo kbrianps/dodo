@@ -225,7 +225,7 @@ test('holidays follow the calendar and the language', async () => {
   const on = (day, lang) => {
     const root = { dataset: {}, style: { setProperty() {} }, toggleAttribute() {} };
     const Fixed = class extends Date { constructor() { super(`${day}T12:00:00`); } };
-    new Function('document', 'localStorage', 'requestAnimationFrame', 'Date', source)({ documentElement: root }, { getItem: key => key === 'dodo-lang' ? lang : null }, () => {}, Object.assign(Fixed, { UTC: Date.UTC }));
+    new Function('document', 'localStorage', 'requestAnimationFrame', 'location', 'Date', source)({ documentElement: root }, { getItem: key => key === 'dodo-lang' ? lang : null }, () => {}, { hash: '' }, Object.assign(Fixed, { UTC: Date.UTC }));
     return root.dataset.today;
   };
   for (const [day, en, pt] of [['2026-12-24', 'christmas', 'christmas'], ['2027-01-01', 'newyear', 'newyear'], ['2027-02-07', 'lunar', 'carnaval'], ['2027-02-14', 'valentine', ''], ['2027-06-12', '', 'valentine'], ['2027-06-24', '', 'junina'], ['2027-03-28', 'easter', 'easter'], ['2028-04-16', 'easter', 'easter'], ['2026-10-31', 'halloween', 'halloween'], ['2026-11-18', '', '']]) {
@@ -262,4 +262,13 @@ test('the copy reminder waits for changes and respects later', async () => {
     expect(copyDue(changed(1), now + 8 * day)).toBe(false);
     expect(copyDue(changed(1), now + 15 * day)).toBe(true);
   } finally { globalThis.localStorage = before; }
+});
+
+test('the extension has every text in both languages', async () => {
+  const dir = join(import.meta.dir, '../extension'), read = path => Bun.file(join(dir, path)).text();
+  const [en, pt] = await Promise.all(['en', 'pt_BR'].map(async l => JSON.parse(await read(`_locales/${l}/messages.json`))));
+  expect(Object.keys(pt)).toEqual(Object.keys(en));
+  const manifest = await read('manifest.json'), used = [...manifest.matchAll(/__MSG_(\w+)__/g), ...(await read('background.js')).matchAll(/word\('(\w+)'\)/g), ...(await read('options.js')).matchAll(/word\('(\w+)'\)/g), ...(await read('options.html')).matchAll(/data-word="(\w+)"/g)].map(m => m[1]);
+  for (const key of used) expect(en[key]?.message).toBeTruthy();
+  expect(JSON.parse(manifest).permissions).toEqual(['activeTab', 'contextMenus', 'storage']);
 });

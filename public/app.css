@@ -601,3 +601,10 @@ dialog[open]::backdrop{opacity:1;animation:shade .2s ease-out}
 :root:is([data-loading],:has(#welcome[open])){overflow:hidden}
 .nudge{display:flex;flex-wrap:wrap;align-items:center;gap:.625rem;padding:.875rem 1rem;margin-bottom:1.25rem;border-radius:var(--r);background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .nudge p{flex:1 1 16rem;margin:0}
+.note a,.talk a{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+[data-quick] body{background:var(--card)}
+[data-quick] body>:not(dialog,.toast,.net,.menu,.hint){visibility:hidden}
+[data-quick] #sheet{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}
+[data-quick] .task{padding-inline:1.25rem}
+[data-quick] .task .side{grid-template-columns:1fr 1fr}
+[data-quick] .task .side .prop.wide{grid-column:auto}
