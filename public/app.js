@@ -1,6 +1,7 @@
 import { createSync, newId, server } from './sync.js';
 import { plan as cooing, speak, mourn } from './voice.js';
 import { drop as feathers } from './feathers.js';
+import { HOLIDAYS } from './holidays.js';
 import { TABS, PRESETS, partsOf, pack, unpack, random, move, paint as portrait } from './avatar.js';
 import { t as tr, translate, lang, locale, LANGS } from './i18n.js';
 const { GROUPS, HELP } = await import(`./help.${lang}.js`);
@@ -17,7 +18,7 @@ if (LOCAL) for (const h of HELP) {
 }
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const less = matchMedia('(prefers-reduced-motion:reduce)');
-let prefs = { name: '', color: '#00707c', motion: true, voice: true, alerts: false, feathers: true, words: true, mods: {} };
+let prefs = { name: '', color: '#00707c', motion: true, voice: true, alerts: false, feathers: true, words: true, holidays: true, mods: {} };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('dodo-prefs')) }; } catch {}
 prefs.mods ||= {};
 for (const k of ['feathers', 'words']) if (prefs.mods[k] === false) { prefs[k] = false; delete prefs.mods[k]; }
@@ -33,7 +34,7 @@ const sober = s => quiet() ? lang === 'pt' ? s.replaceAll('dodô', 'assistente')
 const word = (key, plain) => (!quiet() && (words.find(w => active(w.mod) && w.map[key])?.map[key] || prefs.words && WORDS[key])) || plain;
 const broke = (id, error) => { const m = mods.find(x => x.id === id); m.error = String(error?.message || error); console.error(`Mod ${id} was turned off:`, error); toast(tr('The mod {name} failed and was turned off', { name: m.name })); };
 const fire = (event, detail) => { for (const h of hooks) if (h.event === event && active(h.mod)) try { h.fn(detail); } catch (error) { broke(h.mod, error); } };
-const shed = (x, y, n) => { if (prefs.feathers && !calm.matches) feathers(x, y, n, TONES[hue()]?.[2]?.colors); };
+const shed = (x, y, n) => { if (prefs.feathers && !calm.matches) feathers(x, y, n, TONES[hue()]?.[2]?.colors, HOLIDAYS[feast()]?.shape); };
 const LOOKS = {
   discreto: { name: tr('Quiet'), about: tr('Mostly text and space, with short, quick motion.'), ms: 170, ease: 'cubic-bezier(.2,.8,.2,1)', tilt: 0 },
   equilibrado: { name: tr('Balanced'), about: tr('Neutral base, colour only on actions, and buttons that press down. Clearing the board drops feathers.'), ms: 330, ease: 'cubic-bezier(.3,1.35,.5,1)', tilt: 1.6 },
@@ -95,7 +96,7 @@ let openId = null, drag = null, removed = null, timer, fresh1 = null;
 
 const LETTER = '<svg class="letter" viewBox="0 0 90 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="40" cy="57" r="20"/><path d="M60 11V77"/></g></svg>';
 const WORDMARK = '<svg class="wordmark" viewBox="0 4 248 92" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="30" cy="58" r="20"/><path d="M50 12V78"/><circle cx="92" cy="58" r="20"/><circle cx="154" cy="58" r="20"/><path d="M174 12V78"/><circle cx="216" cy="58" r="20"/></g></svg>';
-const dodo = () => quiet() ? WORDMARK : `<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="27" cy="38" r="15" fill="#fff"/><circle class="eye" cx="31" cy="40" r="6.5" fill="#10262b"/><rect class="lid" x="12" y="23" width="30" height="30" fill="#3f5f68"/><path class="lash" d="M18 41q9 8 18 0" fill="none" stroke="#10262b" stroke-width="3" stroke-linecap="round" opacity="0"/><circle cx="27" cy="38" r="20" fill="none" stroke="var(--bird)" stroke-width="12"/><path class="low" fill="#9c540b" d="M42 40c3 12 11 17 24 19l3 9c-15 1-27-8-29-22Z"/><g class="up"><path fill="#efa22f" d="M41 27c10-5 18 0 25 0 12-2 21 7 21 20 0 14-6 23-15 28 0-9-4-14-11-16-9-1-16-3-20-10-4-7-5-18 0-22Z"/><path fill="#c46f12" d="M68 27c11-1 19 8 19 20 0 14-6 23-15 28 0-9-4-14-11-16 9-7 12-20 7-32Z"/></g></svg>`;
+const dodo = (hat = HOLIDAYS[feast()]?.hat || '') => quiet() ? WORDMARK : `<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="27" cy="38" r="15" fill="#fff"/><circle class="eye" cx="31" cy="40" r="6.5" fill="#10262b"/><rect class="lid" x="12" y="23" width="30" height="30" fill="#3f5f68"/><path class="lash" d="M18 41q9 8 18 0" fill="none" stroke="#10262b" stroke-width="3" stroke-linecap="round" opacity="0"/><circle cx="27" cy="38" r="20" fill="none" stroke="var(--bird)" stroke-width="12"/><path class="low" fill="#9c540b" d="M42 40c3 12 11 17 24 19l3 9c-15 1-27-8-29-22Z"/><g class="up"><path fill="#efa22f" d="M41 27c10-5 18 0 25 0 12-2 21 7 21 20 0 14-6 23-15 28 0-9-4-14-11-16-9-1-16-3-20-10-4-7-5-18 0-22Z"/><path fill="#c46f12" d="M68 27c11-1 19 8 19 20 0 14-6 23-15 28 0-9-4-14-11-16 9-7 12-20 7-32Z"/></g>${hat && `<g class="hat">${hat}</g>`}</svg>`;
 const CROSS = '<svg class="cross" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const CHECKED = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Selecionado"><path d="M6 12.5l4 4 8-8.5"/></svg>';
 const DOTS = '<svg class="dots" viewBox="0 0 18 18" aria-hidden="true"><circle cx="3.5" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="14.5" cy="9" r="1.6"/></svg>';
@@ -196,7 +197,7 @@ pages.push(
     const h = new Date().getHours(), a = lateOnes().length, t = todays().length, wait = reviews().length;
     const name = prefs.name.trim() ? `, ${esc(prefs.name.trim())}` : '';
     const lists = group(tr('Waiting for your review'), reviews()) + group(tr('Overdue'), lateOnes(), 'late') + group(tr('Today'), todays(), 'today') + group(tr('Next 7 days'), soon());
-    return `<div class="hello"><h2>${h < 5 ? tr('Good evening') : h < 12 ? tr('Good morning') : h < 18 ? tr('Good afternoon') : tr('Good evening')}${name}</h2><p>${[a && (a > 1 ? tr('{n} overdue', { n: a }) : tr('1 overdue')), t && tr('{n} for today', { n: t }), wait && tr('{n} waiting for your review', { n: wait })].filter(Boolean).join(', ') || tr('Nothing urgent here.')}</p>${whose()}</div>
+    return `<div class="hello"><h2>${prefs.holidays && !quiet() && HOLIDAYS[root.dataset.today] ? HOLIDAYS[root.dataset.today].greet : h < 5 ? tr('Good evening') : h < 12 ? tr('Good morning') : h < 18 ? tr('Good afternoon') : tr('Good evening')}${name}</h2><p>${[a && (a > 1 ? tr('{n} overdue', { n: a }) : tr('1 overdue')), t && tr('{n} for today', { n: t }), wait && tr('{n} waiting for your review', { n: wait })].filter(Boolean).join(', ') || tr('Nothing urgent here.')}</p>${whose()}</div>
 <div class="split"><div>${lists || calmly(tr('No tasks with a date in the next 7 days.'))}</div><section><h2>${tr('Boards')}</h2><div class="tiles">${S.boards.map(b => { const all = S.k.filter(k => k.b === b.id && !k.up), d = all.filter(isDone).length; return `<button data-board="${b.id}"><b>${esc(b.name)}</b><span>${all.length ? tr('{done} of {all} finished', { done: d, all: all.length }) : tr('Empty')}</span><i class="bar"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></i></button>`; }).join('')}</div></section></div>`;
   } },
   { id: 'today', name: tr('Today'), icon: line('<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'), count: () => todays().length, html: () => `<div class="hello">${whose()}</div>${group(tr('For today'), todays()) || calmly(tr('Nothing for today. Enjoy it.'))}` },
@@ -319,13 +320,13 @@ const render = () => {
     const l = shown(i), total = mine(i).length;
     return `<section class="col" data-col="${i}"><h2>${esc(n)} <span>${l.length < total ? `${l.length} ${tr('of')} ${total}` : total}</span></h2><div class="list">${l.map(card).join('')}${l.length ? '' : `<div class="none">${empty(i)}</div>`}<button class="add" data-do="add">${tr('Add task')}</button></div></section>`;
   }).join('');
-  if (drawn !== (quiet())) {
-    drawn = quiet();
+  if (drawn !== `${quiet()} ${feast()}`) {
+    drawn = `${quiet()} ${feast()}`;
     $('logo').innerHTML = `<span class="word"><svg viewBox="0 4 186 92" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="30" cy="58" r="20"/><path d="M50 12V78"/><circle cx="92" cy="58" r="20"/><circle cx="154" cy="58" r="20"/><path d="M174 12V78"/></g></svg></span><span class="bird">${dodo()}</span>`;
     $('fab').innerHTML = dodo();
     $('fab').setAttribute('aria-label', sober(tr('Talk to the dodo')));
     $('chat').setAttribute('aria-label', sober(tr('Chat with the dodo')));
-    document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent((quiet() ? LETTER.replace('<g ', '<rect width="90" height="90" rx="20" fill="#1f3a5f"/><g transform="translate(12 11) scale(.76)" ') : dodo()).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('var(--bird)', '#5f8089').replace('height="30" fill="#3f5f68"', 'height="13" fill="#3f5f68"').replace('currentColor', '#fff'));
+    document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent((quiet() ? LETTER.replace('<g ', '<rect width="90" height="90" rx="20" fill="#1f3a5f"/><g transform="translate(12 11) scale(.76)" ') : dodo('')).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('var(--bird)', '#5f8089').replace('height="30" fill="#3f5f68"', 'height="13" fill="#3f5f68"').replace('currentColor', '#fff'));
   }
   guide();
 };
@@ -710,7 +711,7 @@ const settings = async () => {
 <div><h3>${tr('Style')}</h3><div class="opts">${Object.entries(LOOKS).map(([id, l]) => `<button data-look="${id}" aria-pressed="${root.dataset.look === id}">${l.name}</button>`).join('')}</div><p class="fine" style="margin-top:8px">${look().about}</p></div>
 <div><h3>${tr('Language')}</h3><div class="opts">${Object.entries(LANGS).map(([id, n]) => `<button data-lang="${id}" lang="${id}" aria-pressed="${lang === id}">${n}</button>`).join('')}</div></div>
 <div><h3>${tr('Size')}</h3><div class="opts">${Object.entries(SIZES).map(([id, n]) => `<button data-size-to="${id}" aria-pressed="${root.dataset.size === id}">${n}</button>`).join('')}</div></div>
-<div><h3>${tr('Theme')}</h3><div class="opts">${tones().map(([id, [n, bg]]) => `<button data-tone="${id}" aria-pressed="${hue() === id}"><i style="background:${bg || tint}"></i>${n}</button>`).join('')}</div></div>
+${[[tr('Theme'), tones().filter(([, x]) => !x[2]?.holiday)], [tr('Holiday themes'), tones().filter(([, x]) => x[2]?.holiday)]].map(([title, all], i) => all.length ? `<div><h3>${title}</h3><div class="opts">${all.map(([id, [n, bg]]) => `<button data-tone="${id}" aria-pressed="${chosen() === id}"><i style="background:${bg || tint}"></i>${n}</button>`).join('')}</div>${i ? `<button class="switch" role="switch" aria-checked="${prefs.holidays}" data-pref="holidays"><span>${tr('Celebrate on the day')}<small style="display:block;color:var(--soft)">${tr('The dodo dresses up. The colours change only in the Automatic theme')}</small></span><i></i></button>` : ''}</div>` : '').join('')}
 <div><h3>${quiet() ? tr('Motion') : tr('Motion, sound and humour')}</h3>${[['motion', tr('Animations')], ...quiet() ? [] : [['voice', tr('The dodo\'s voice')], ['feathers', tr('Feathers when celebrating')], ['words', tr('Puns in notices, such as “Dodone”')]]].map(([k, n]) => `<button class="switch" role="switch" aria-checked="${prefs[k]}" data-pref="${k}"><span>${n}</span><i></i></button>`).join('')}</div>
 <div><h3>${tr('System notifications')} ${tip('avisos')}</h3><button class="switch" role="switch" aria-checked="${alerting()}" data-do="alerts"><span>${tr('Notify me on this computer')}<small style="display:block;color:var(--soft)">${tr('Mentions, comments, reviews and what is due today')}</small></span><i></i></button></div>
 ${LOCAL ? `<div><h3>${tr('Your data')}</h3><p class="fine">${tr('Everything is saved only in this browser. Clearing the data of this site erases it, so keep a copy.')}</p><div class="opts"><button class="btn alt" data-do="backup">${tr('Download a copy')}</button><button class="btn alt" data-do="restore">${tr('Restore a copy')}</button></div></div>` : ''}<div><h3>${tr('AI agents')}</h3>${LOCAL ? `<p class="fine">${tr('Agents work on dodo when it runs on a computer.')} <a href="${REPO}" target="_blank" rel="noopener">${tr('See how to run it')}</a></p>` : Object.entries(AGENTS).map(([id, g]) => { const c = on.find(x => x.kind === id); return `<div class="agentrow">${face(id)}<span>${g[0]}<small>${c ? `${tr('Connected')}${c.seen ? tr(', last seen ') + new Date(c.seen).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : tr(', not used yet')}` : tr('Not connected')}</small></span><button class="btn alt" data-agent="${id}">${c ? tr('Manage') : tr('Connect')}</button></div>`; }).join('')}</div>
@@ -939,21 +940,26 @@ const TONES = {
   escuro: [tr('Dark'), '#131a19'],
   dodo: [tr('Dodo'), 'linear-gradient(135deg,#0d7f8b 60%,#efa22f 60%)'],
   carnaval: [tr('Carnival'), 'conic-gradient(#e5383b 0 17%,#f58a07 0 34%,#ffc928 0 51%,#2b9348 0 68%,#1a78c2 0 85%,#6a2fc4 0)', { colors: ['#e5383b', '#f58a07', '#ffc928', '#2b9348', '#1a78c2', '#6a2fc4'] }],
-  cor: [tr('Pick a colour'), '']
+  cor: [tr('Pick a colour'), ''],
+  ...Object.fromEntries(Object.entries(HOLIDAYS).filter(([id]) => id !== 'carnaval').map(([id, h]) => [id, [h.name, h.swatch, { colors: h.colors, holiday: true }]]))
 };
 const tones = () => { const all = Object.entries(TONES).filter(([id, t]) => (!t[2]?.mod || active(t[2].mod)) && (root.dataset.look !== 'serio' || t[2]?.quiet || ['auto', 'claro', 'escuro', 'cor'].includes(id))); return [...all.filter(([id]) => id !== 'cor'), ...all.filter(([id]) => id === 'cor')]; };
-const hue = () => tones().some(([id]) => id === tone) ? tone : 'auto';
+const chosen = () => tones().some(([id]) => id === tone) ? tone : 'auto';
+const feast = () => quiet() ? '' : HOLIDAYS[chosen()] ? chosen() : prefs.holidays && root.dataset.today || '';
+const hue = () => chosen() === 'auto' && feast() || chosen();
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const paint = () => {
   if (TONES[tone]?.[2]?.mod ? !active(TONES[tone][2].mod) : !TONES[tone]) tone = 'auto';
   const shade = hue();
   root.toggleAttribute('data-quiet', quiet());
-  root.dataset.paint = root.dataset.look === 'serio' && ['auto', 'claro', 'escuro'].includes(shade) ? 'serio' : shade === 'auto' && root.dataset.look === 'brincalhao' ? 'dodo' : shade;
+  root.dataset.feast = feast();
+  root.dataset.paint = TONES[shade][2]?.holiday ? 'dodo' : root.dataset.look === 'serio' && ['auto', 'claro', 'escuro'].includes(shade) ? 'serio' : shade === 'auto' && root.dataset.look === 'brincalhao' ? 'dodo' : shade;
   root.style.colorScheme = { claro: 'light', escuro: 'dark' }[shade] || '';
   const [red, green, blue] = [1, 3, 5].map(i => { const v = parseInt(tint.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   const light = .2126 * red + .7152 * green + .0722 * blue;
   root.style.setProperty('--pick', tint);
   root.style.setProperty('--onpick', light > .18 ? '#14100a' : '#fff');
+  save('dodo-paint', JSON.stringify({ look: root.dataset.look, paint: root.dataset.paint, scheme: root.style.colorScheme, quiet: quiet(), pick: tint, feast: feast() }));
 };
 let meTimer;
 const sendMe = () => { if (!meTimer) return; clearTimeout(meTimer); meTimer = 0; sync.run('update_person', { id: 'v', name: prefs.name.trim() || tr('You'), color: prefs.color, avatar: prefs.avatar || '' }); };
@@ -961,7 +967,7 @@ const saveMe = () => { clearTimeout(meTimer); meTimer = setTimeout(sendMe, 400);
 addEventListener('pagehide', sendMe);
 const savePrefs = () => { save('dodo-prefs', JSON.stringify(prefs)); applyPrefs(); draw(); };
 const setTone = id => { tone = id; save('dodo-tone', id); paint(); draw(); };
-const toneItems = () => tones().map(([id, [n, bg]]) => [n, () => { if (id === 'cor') { $('tint').value = tint; $('tint').click(); } setTone(id); }, hue() === id ? tr('In use') : '', '', bg || tint]);
+const toneItems = () => tones().filter(([id, x]) => !x[2]?.holiday || id === tone).map(([id, [n, bg]]) => [n, () => { if (id === 'cor') { $('tint').value = tint; $('tint').click(); } setTone(id); }, chosen() === id ? tr('In use') : '', '', bg || tint]);
 const lookItems = () => Object.entries(LOOKS).map(([id, l]) => [l.name, () => useLook(id), root.dataset.look === id ? tr('In use') : '']);
 const under = (e, list, field) => { const b = e.getBoundingClientRect(); openMenu(b.left, b.bottom + 6, list, field); };
 const boardItems = c => [[tr('New task'), () => newTask(c), c ? '' : 'N'], [S.view === 'board' ? tr('See as a list') : tr('See as a board'), () => { S.view = S.view === 'board' ? 'list' : 'board'; change(() => {}); emit('view'); }], '-', [tr('Filter'), () => filterMenu(), 'F'], [tr('Edit board'), () => act.editBoard()], [tr('Create board'), () => act.newBoard()], [tr('Change theme'), () => under(document.querySelector('[data-do=me]'), toneItems())]];
@@ -1306,25 +1312,31 @@ const TRICKS = {
   roll: { ms: 900, bird: ['translateX(0) rotate(0)', 'translateX(-6px) rotate(-25deg)', 'translateX(16px) rotate(200deg)', 'translateX(0) rotate(360deg)'], blink: 1 },
   dizzy: { ms: 1100, eye: ['translate(0,0)', 'translate(-3px,5px)', 'translate(-9px,3px)', 'translate(-8px,0)', 'translate(0,0)', 'translate(-3px,5px)', 'translate(-9px,3px)', 'translate(-8px,0)', 'translate(0,0)'], bird: ['rotate(0)', 'rotate(7deg)', 'rotate(-7deg)', 'rotate(6deg)', 'rotate(-4deg)', 'rotate(0)'] },
   sneeze: { ms: 1000, up: [[0], [-10], [-14], [-26], [0], [0]], low: [[0], [6], [8], [20], [0], [0]], bird: ['translateX(0) rotate(0)', 'translateX(-3px) rotate(-12deg)', 'translateX(-5px) rotate(-20deg)', 'translateX(7px) rotate(16deg)', 'translateX(2px) rotate(4deg)', 'translateX(0) rotate(0)'], blink: 1, puff: 560 },
+  flip: { ms: 820, bird: ['scaleX(1)', 'scaleX(-1)', 'scaleX(-1)', 'scaleX(-1)', 'scaleX(1)'] },
+  grow: { ms: 1000, bird: ['scale(1)', 'scale(.92,.96)', 'scale(1.3)', 'scale(1.26,1.32)', 'scale(1.3)', 'scale(1)'] },
+  shiver: { ms: 700, bird: ['translateX(0)', 'translateX(-4px) rotate(-3deg)', 'translateX(4px) rotate(3deg)', 'translateX(-4px) rotate(-3deg)', 'translateX(4px) rotate(3deg)', 'translateX(-2px)', 'translateX(0)'], blink: 1 },
   gulp: { ms: 900, eat: 1, up: [[0], [-22], [-22], [0], [-8], [0]], low: [[0], [16], [16], [0], [6], [0]], bird: ['scale(1)', 'scale(1.04)', 'scale(1.04)', 'scale(1.16,.94)', 'scale(.97,1.04)', 'scale(1)'] }
 };
 let trick = -1, tricks = [], puff;
+const perform = (bird, name) => {
+  for (const a of tricks) a.cancel();
+  clearTimeout(puff);
+  tricks = [];
+  if (quiet() || calm.matches) return;
+  const t = TRICKS[name], o = { duration: t.ms, easing: 'ease-in-out' };
+  const go = (el, frames) => frames && tricks.push(el.animate(frames.map(f => ({ transform: Array.isArray(f) ? `rotate(${f[0]}deg)` : f })), o));
+  go(bird.querySelector('svg'), t.bird);
+  for (const part of ['up', 'low', 'eye']) go(bird.querySelector('.' + part), t[part]);
+  if (t.blink) go(bird.querySelector('.lid'), ['scaleY(.43)', 'scaleY(1)', 'scaleY(1)', 'scaleY(.43)']);
+  if (t.puff) puff = setTimeout(() => { const r = bird.getBoundingClientRect(); shed(r.right, r.top + 20, 7); fire('sneeze', { x: r.right, y: r.top + 20 }); }, t.puff);
+};
 const play = () => {
   const logo = $('logo');
   if (quiet() || calm.matches) return;
-  for (const a of tricks) a.cancel();
-  clearTimeout(puff);
   const all = Object.keys(TRICKS);
   trick = (trick + 1) % all.length;
-  const t = TRICKS[all[trick]], o = { duration: t.ms, easing: 'ease-in-out' };
-  const go = (el, frames) => frames && tricks.push(logo.querySelector(el).animate(frames.map(f => ({ transform: Array.isArray(f) ? `rotate(${f[0]}deg)` : f })), o));
-  tricks = [];
-  go('.bird svg', t.bird);
-  go('.up', t.up);
-  go('.low', t.low);
-  go('.eye', t.eye);
-  if (t.blink) go('.lid', ['scaleY(.43)', 'scaleY(1)', 'scaleY(1)', 'scaleY(.43)']);
-  if (t.puff) puff = setTimeout(() => { const r = logo.querySelector('.bird').getBoundingClientRect(); shed(r.right, r.top + 20, 7); fire('sneeze', { x: r.right, y: r.top + 20 }); }, t.puff);
+  const t = TRICKS[all[trick]];
+  perform(logo.querySelector('.bird'), all[trick]);
   if (t.eat) { fold(60); nap2 = setTimeout(() => { if (logo.matches(':hover')) unfold(); }, 1500); } else { unfold(); if (!logo.matches(':hover')) fold(2400); }
 };
 let nap2;
@@ -1393,7 +1405,7 @@ const speakUp = (text, buttons, mod) => {
 const useLook = id => { if (id === 'serio' && !quiet() && prefs.voice) mourn(); root.dataset.look = id; save('dodo-look', id); if (location.hash) history.replaceState(null, '', '#' + id); paint(); draw(); };
 const welcome = createWelcome({
   box: $('welcome'), face: () => dodo(), esc, looks: LOOKS, agents: LOCAL ? null : AGENTS, agentFace: face, exampleName: id => EXAMPLES[id].name,
-  quiet, say: chirp, still: () => calm.matches, look: () => root.dataset.look, setLook: useLook,
+  quiet, perform, holiday: () => feast(), say: chirp, still: () => calm.matches, look: () => root.dataset.look, setLook: useLook,
   voice: () => prefs.voice, setVoice: on => { prefs.voice = on; save('dodo-prefs', JSON.stringify(prefs)); },
   name: () => prefs.name,
   finish: ({ name, look: _, ...me }, example) => {
@@ -1412,7 +1424,8 @@ const welcome = createWelcome({
     else toast(tr('Want to see how it works?'), () => act.tour(), tr('See the tutorial'));
   }
 });
-const offended = () => { $('net').textContent = tr('This browser did not let dodo save. Leave private browsing or allow site data, then reload.'); $('net').hidden = false; };
+const ready = () => { delete root.dataset.loading; $('boot')?.remove(); };
+const offended = () => { ready(); $('net').textContent = tr('This browser did not let dodo save. Leave private browsing or allow site data, then reload.'); $('net').hidden = false; };
 const link = LOCAL ? await import('./browser.js').then(m => m.connect({ lang })).catch(error => { offended(); throw error; }) : server;
 const sync = createSync({
   state: S, link, agents: AGENTS, busy: () => !!drag,
@@ -1458,4 +1471,6 @@ root.lang = locale;
 for (const e of document.querySelectorAll('body [aria-label]')) if (e.id !== 'logo') e.setAttribute('aria-label', tr(e.getAttribute('aria-label')));
 $('net').textContent = tr($('net').textContent);
 try { const n = localStorage.getItem('dodo-notice'); if (n) { localStorage.removeItem('dodo-notice'); toast(n); } } catch {}
-if (!welcomed) try { if (!localStorage.getItem('dodo-welcomed')) welcome(about); } catch { welcome(about); }
+if (welcomed) save('dodo-welcomed', '1');
+else try { if (!localStorage.getItem('dodo-welcomed')) welcome(about); } catch { welcome(about); }
+ready();

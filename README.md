@@ -90,6 +90,8 @@ The Help page inside dodo explains everything for people who have never used a k
 
 **Style, theme and size.** Kept per browser. The Serious style removes the dodo, the voice, the feathers and the word play, and cuts movement to short colour changes. The browser tab keeps a letter d, because the whole word cannot be read at that size. Reduced motion on your system is respected.
 
+**Holidays.** The dodo dresses up for New Year, Lunar New Year, Carnival, Valentine's Day, Easter, the Brazilian June Festival, Halloween and Christmas. The colours follow the date only in the Automatic theme, and any of them can be picked at any time. Settings turns it off. Dates live in `public/start.js`, drawings and lines in `public/holidays.js`.
+
 **Profile picture.** Pick a ready dodo, build one from breeds, beaks, eyes, hats, glasses, clothes, costumes and backgrounds, or upload a photo.
 
 **Voice.** The dodo coos like a pigeon, its closest living relatives. Nobody knows what the real one sounded like. The sound is synthesised in the browser and can be turned off.
@@ -240,7 +242,7 @@ SQLite in `data/dodo.sqlite`, attachments in `data/files/`.
 - `mcp.js`: MCP protocol
 - `mods.js`: loads, installs and watches mods
 - `db.js`, `seed.js`, `seed.pt.js`: storage and the sample boards
-- `public/`: `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the coo, `feathers.js` celebrations, `app.css` styles
+- `public/`: `start.js` loading screen, `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the coo, `feathers.js` celebrations, `holidays.js` holidays, `app.css` styles
 - `mods/`: installed mods
 - `tests/`: server, agent, security and mod tests
 - `site/`: landing page. `site/build.sh OUTPUT` copies it and the browser version to a folder, ready for any static host

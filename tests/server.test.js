@@ -219,3 +219,16 @@ test('the browser version is complete and needs no server', async () => {
     for (const [, path] of source.matchAll(/from '\.\/([\w.-]+)'/g)) expect(await Bun.file(join(app, path)).exists()).toBe(true);
   }
 });
+
+test('holidays follow the calendar and the language', async () => {
+  const source = await Bun.file(join(import.meta.dir, '../public/start.js')).text();
+  const on = (day, lang) => {
+    const root = { dataset: {}, style: { setProperty() {} }, toggleAttribute() {} };
+    const Fixed = class extends Date { constructor() { super(`${day}T12:00:00`); } };
+    new Function('document', 'localStorage', 'requestAnimationFrame', 'Date', source)({ documentElement: root }, { getItem: key => key === 'dodo-lang' ? lang : null }, () => {}, Object.assign(Fixed, { UTC: Date.UTC }));
+    return root.dataset.today;
+  };
+  for (const [day, en, pt] of [['2026-12-24', 'christmas', 'christmas'], ['2027-01-01', 'newyear', 'newyear'], ['2027-02-07', 'lunar', 'carnaval'], ['2027-02-14', 'valentine', ''], ['2027-06-12', '', 'valentine'], ['2027-06-24', '', 'junina'], ['2027-03-28', 'easter', 'easter'], ['2028-04-16', 'easter', 'easter'], ['2026-10-31', 'halloween', 'halloween'], ['2026-11-18', '', '']]) {
+    expect([day, on(day, 'en'), on(day, 'pt')]).toEqual([day, en, pt]);
+  }
+});
