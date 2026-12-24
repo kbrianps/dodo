@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>dodo, the kanban with a beak</title>
 <meta name="claude:search" content="Landing page for dodo, a simple open source kanban for people, teams and AI agents. A giant dodo wordmark eats the tasks a visitor checks off, real screenshots show the home, task, mods and profile creator screens, theme tabs go from serious to carnival, and a random dodo generator runs in the page. English and Portuguese.">
-<meta name="description" content="A simple open source kanban for you, your team and the AI agents that work with you.">
+<meta name="description" content="A simple, free and open source kanban for people and AI agents.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="dodo">
 <meta property="og:url" content="https://dodo.kbrianps.com/">
 <meta property="og:title" content="dodo, the kanban with a beak">
-<meta property="og:description" content="A simple open source kanban for you, your team and the AI agents that work with you. No account needed.">
+<meta property="og:description" content="A simple, free and open source kanban for people and AI agents. No account needed.">
 <meta property="og:image" content="https://dodo.kbrianps.com/card.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -135,64 +135,171 @@ footer{background:var(--deep);color:#e2f0f1;padding-block:26px;font-size:16px}
 .wall img{display:block;width:100%}
 .run{background:var(--night);color:#e9f4f5;border-radius:14px;padding:18px 20px;margin:0;font:500 16px/1.7 ui-monospace,monospace;overflow-x:auto;max-width:100%}
 .end .get{display:grid;gap:20px;justify-items:start;max-width:100%}
-.pitch .now{font-size:16px;margin-top:16px}
+.pitch .now{font-size:16px;margin-top:6px;max-width:none}
 .plain{color:inherit;text-underline-offset:5px}
 footer p+p{margin-top:6px}
 @media(max-width:860px){.inside li,.inside li:nth-child(even){grid-template-columns:minmax(0,1fr)}.inside li:nth-child(even) .shot{order:0}.flock .make{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.wall{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}}
 @media(prefers-reduced-motion:reduce){.wall button{transition:none}}
+#bar{position:sticky;top:0;z-index:5;padding-block:10px;background:var(--sky,var(--teal))}
+#bar nav{display:grid;grid-template-columns:1fr auto 1fr;gap:20px}
+#bar .home{justify-self:start;opacity:0;visibility:hidden;transition:opacity .16s}
+#bar.past .home{opacity:1;visibility:visible}
+.home svg{height:34px;width:98px;overflow:visible}
+.links{display:flex;gap:26px}
+.side{display:flex;gap:14px;align-items:center;justify-self:end}
+#bar .small{min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;box-shadow:0 3px 0 #a9690d;white-space:nowrap}
+#bar .small:hover{text-decoration:none}
+:is(section,main)[id]{scroll-margin-top:72px}
+.acts{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.hero{padding-bottom:clamp(190px,25vw,360px)}
+.inside{padding-top:1px}
+.shot.first{margin-top:calc(-1*clamp(130px,19vw,280px));position:relative;box-shadow:0 24px 60px rgb(4 30 36/.24);border-color:#fff3}
+.inside h2{margin-top:clamp(56px,7vw,100px)}
+.inside{padding-bottom:clamp(56px,8vw,110px)}
+.near img{transform:scale(1.34);transform-origin:45% 9%}
+.near img[data-shot=pomodoro]{transform-origin:78% 31%}
+:is(.first,.looks .shot){aspect-ratio:1600/780}
+.ways{background:#eef3f2;padding-block:clamp(56px,8vw,110px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.5vw,32px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.two article{background:#fff;border:1px solid #cfdad9;border-radius:18px;padding:clamp(22px,3vw,38px);display:grid;gap:18px;justify-items:start}
+.two h3,.faq summary{font-size:clamp(21px,2vw,26px);line-height:1.25;letter-spacing:-.01em}
+.two ul{display:grid;gap:10px}
+.two li{padding-inline-start:32px;position:relative}
+.two li::before{content:"";position:absolute;left:3px;top:.42em;width:15px;height:8px;border:solid var(--teal);border-width:0 0 3px 3px;rotate:-45deg}
+.two .run{width:100%}
+.need{font-size:16px}
+.flock .words{background:none;color:inherit;padding:0;margin-top:clamp(56px,7vw,96px)}
+.words h3{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.015em}
+.words dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:26px}
+.words dt{font-size:clamp(28px,3vw,42px);color:var(--ochre)}
+.words dd{font-size:18px;margin-top:6px}
+.flock .words p{font-size:17px;margin-top:30px}
+.faq{background:var(--paper);padding-block:clamp(56px,8vw,110px)}
+.faq>div{margin-top:clamp(24px,3vw,40px)}
+.faq details{border-top:1px solid #cfdad9}
+.faq details:last-child{border-bottom:1px solid #cfdad9}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:14px 0;font-weight:700;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:11px;height:11px;margin-inline-end:6px;border:solid currentColor;border-width:0 3px 3px 0;rotate:45deg;transition:rotate .16s}
+.faq details[open] summary::after{rotate:225deg}
+.faq summary:hover{color:var(--teal)}
+.faq details p{max-width:44em;padding-bottom:26px}
+.end>div.get,.end>h2{width:100%}
+.end .get{margin-top:30px}
+.end .get p{font-size:clamp(18px,1.6vw,22px)}
+footer{padding-block:clamp(36px,5vw,60px)}
+.foot{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:32px clamp(40px,7vw,110px)}
+footer nav{display:grid;gap:0;align-content:start}
+footer h3{font-size:16px;margin-bottom:6px}
+.fine{justify-self:end;max-width:26em;align-self:end}
+@media(max-width:940px){.links{display:none}#bar nav{grid-template-columns:auto 1fr}}
+@media(max-width:860px){.two,.foot{grid-template-columns:minmax(0,1fr)}.fine{justify-self:start}.words dl{grid-template-columns:repeat(2,minmax(0,1fr))}.shot.first{margin-top:-110px}.hero{padding-bottom:180px}}
+@media(max-width:560px){.words dl{grid-template-columns:minmax(0,1fr)}.snack{bottom:-86px}.wall button:nth-child(n+21){display:none}footer .foot{grid-template-columns:repeat(2,minmax(0,1fr))}.fine{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#bar .home,.faq summary::after{transition:none}}
 </style>
 </head>
 <body>
-<header><nav aria-label="Sections"><a href="#inside" data-t>Inside</a><a href="#styles" data-t>Styles</a><a href="#dodos" data-t>Dodos</a><a href="#agents" data-t>Agents</a><a href="#words" data-t>Dodictionary</a><a href="https://github.com/kbrianps/dodo">GitHub</a><div class="langs" id="langs"></div></nav></header>
-<main>
+<header id="bar"><nav aria-label="Sections"><a class="home" href="#top" aria-label="dodo" id="home"><svg viewBox="0 2 282 98" aria-hidden="true"><use href="#mark"/></svg></a><div class="links"><a href="#inside" data-t>Features</a><a href="#agents" data-t>AI agents</a><a href="#ways" data-t>Get dodo</a><a href="#faq" data-t>Questions</a><a href="https://github.com/kbrianps/dodo">GitHub</a></div><div class="side"><div class="langs" id="langs"></div><a class="btn small" href="./app/" data-t>Open dodo</a></div></nav></header>
+<main id="top">
 <section class="hero"><div class="bits" id="bits" aria-hidden="true"></div><div class="stage">
 <div>
 <svg class="mark" id="mark" viewBox="0 2 282 98" role="img" aria-label="dodo">
 <g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"><circle cx="30" cy="58" r="20"/><path d="M50 12V78"/><circle cx="92" cy="58" r="20"/><circle cx="154" cy="58" r="20"/><path d="M174 12V78"/></g>
 <svg x="189" y="20" width="90" height="90" viewBox="0 0 90 90" overflow="visible"><circle cx="27" cy="38" r="15" fill="#fff"/><g id="eye" transform="translate(.5 .5)"><circle cx="27" cy="38" r="11" fill="#10262b"/><circle cx="30.5" cy="33.5" r="3.8" fill="#fff"/><circle cx="22.5" cy="42.5" r="2" fill="#fff"/></g><rect class="lid" x="12" y="23" width="30" height="30" fill="#b4c8cc"/><path class="lash" d="M18 41q9 8 18 0" fill="none" stroke="#10262b" stroke-width="3" stroke-linecap="round" opacity="0"/><path id="tuft" d="M20 15C16 8 10 7 7 9M25 13C24 4 19 0 15 0M31 13C33 6 31 1 28-2" fill="none" stroke="#d3e0e2" stroke-width="5.5" stroke-linecap="round"/><circle cx="27" cy="38" r="20" fill="none" stroke="#d3e0e2" stroke-width="12"/><ellipse cx="25" cy="58.5" rx="7" ry="3.8" fill="#f39a94"/><path class="low" fill="#9c540b" d="M42 40c3 12 11 17 24 19l3 9c-15 1-27-8-29-22Z"/><g class="up"><path fill="#efa22f" d="M41 27c10-5 18 0 25 0 12-2 21 7 21 20 0 14-6 23-15 28 0-9-4-14-11-16-9-1-16-3-20-10-4-7-5-18 0-22Z"/><path fill="#c46f12" d="M68 27c11-1 19 8 19 20 0 14-6 23-15 28 0-9-4-14-11-16 9-7 12-20 7-32Z"/></g><g id="hat"></g></svg>
 </svg>
-<div class="pitch"><h1 data-t>A little dodo that eats your tasks.</h1><p data-t>A simple board for you, your team and the AI agents that work with you. Open source, and yours to run.</p><a class="btn" href="./app/" data-t>Open dodo</a><p class="now" data-t>No account. Everything stays in your browser.</p></div>
+<div class="pitch"><h1 data-t>A little dodo that eats your tasks.</h1><p data-t>Boards, lists and deadlines without the clutter, with people and AI agents on the same tasks.</p><div class="acts"><a class="btn" href="./app/" data-t>Open dodo</a><a class="plain" href="#inside" data-t>See how it works</a></div><p class="now" data-t>Free, and it always will be. No account: everything stays in your browser.</p></div>
 </div>
 <div class="todo"><svg class="light" id="light" viewBox="-80 -80 160 160" aria-hidden="true"></svg><svg class="snack" id="snack" viewBox="-100 -100 200 200" aria-hidden="true"></svg><h2>To-dodo</h2><ul id="list"></ul><p class="count" id="count" aria-live="polite"></p></div>
 </div></section>
-<section class="inside" id="inside"><h2 data-t>Open it and you know what to do.</h2><ul><li><div><h3 data-t>Start with what matters today</h3><p data-t>Home gathers every board: what waits for you, what is due and what comes next.</p></div><div class="shot"><img data-shot="home" width="1600" height="950" loading="lazy" alt=""></div></li><li><div><h3 data-t>Everything about a task, in one place</h3><p data-t>Dates, assignees, subtasks, checklist, files and comments. Press N, type, press Enter. Done.</p></div><div class="shot"><img data-shot="task" width="1600" height="950" loading="lazy" alt=""></div></li><li><div><h3 data-t>Add only what you need</h3><p data-t>A mod adds a page, a mark on the cards or a command. Pomodoro and card aging come with dodo. Making yours takes one file.</p></div><div class="shot"><img data-shot="pomodoro" width="1600" height="950" loading="lazy" alt=""></div></li><li><div><h3 data-t>Dress your dodo</h3><p data-t>Breed, beak, hat, glasses and costume. Or let chance decide.</p></div><div class="shot"><img data-shot="avatar" width="1600" height="950" loading="lazy" alt=""></div></li></ul></section>
-<section class="looks" id="styles"><h2 data-t>Serious in the meeting, carnival on Friday.</h2><div class="tabs" id="tabs"></div><div class="shot"><img id="shot" width="1600" height="950" alt=""></div><p class="say" id="say"></p></section>
-<section class="flock" id="dodos"><h2 data-t>No two dodos alike.</h2><div class="make"><div class="solo"><div id="solo"></div><button class="btn" id="roll" data-t>Surprise me</button></div><div><div class="wall" id="wall"></div><p data-t>Your profile picture can be Dodozilla, Dodolingo, Dodanos or a very tired dodo in a beanie. Inside the app they breathe and blink.</p></div></div></section>
+<section class="inside" id="inside"><div class="shot first"><img id="board" width="1600" height="950" alt=""></div><h2 data-t>Open it and you know what to do.</h2><ul><li><div><h3 data-t>Start with what matters today</h3><p data-t>Home gathers every board: what waits for you, what is due and what comes next.</p></div><div class="shot"><img data-shot="home" width="1600" height="950" loading="lazy" alt=""></div></li><li><div><h3 data-t>Everything about a task, in one place</h3><p data-t>Dates, assignees, subtasks, checklist, files and comments. Press N, type, press Enter. Done.</p></div><div class="shot near"><img data-shot="task" width="1600" height="950" loading="lazy" alt=""></div></li><li><div><h3 data-t>Add only what you need</h3><p data-t>A mod adds a page, a mark on the cards or a command. Pomodoro and card aging come with dodo. Making yours takes one file.</p></div><div class="shot near"><img data-shot="pomodoro" width="1600" height="950" loading="lazy" alt=""></div></li></ul></section>
 <section class="relay" id="agents"><h2 data-t>Hand the task over. Even to a robot.</h2><p class="lead" data-t>Choose an AI agent as the assignee, the same way you choose a person. What it does is written in the task, and you are the one who approves.</p>
 <ol><li><span class="who me" data-t>Y</span><h3 data-t>You ask</h3><p data-t>“The report comes out three hours ahead.”</p></li><li><span class="who"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"></path></svg></span><h3 data-t>Claude Code investigates</h3><p data-t>Accepts the task, finds the cause and writes it down.</p></li><li><span class="who"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg></span><h3 data-t>Codex fixes it</h3><p data-t>Takes the task, fixes it and asks for review.</p></li><li><span class="who me" data-t>Y</span><h3 data-t>You approve</h3><p data-t>Or send it back, with a comment.</p></li></ol></section>
-<section class="words" id="words"><h2 data-t>Dodictionary</h2><dl id="dl"></dl><p class="foot" data-t>Work with people who do not laugh? In the Serious style, none of these words show up.</p></section>
-<section class="yours"><h2 data-t>The board is yours. So is the data.</h2><ul><li><h3 data-t>In the browser or on your computer</h3><p data-t>Open it here and everything stays in your browser. Run it on your machine to use AI agents and your own mods.</p></li><li><h3 data-t>Change anything</h3><p data-t>A mod is a folder with one JavaScript file. Drop it on the Mods page, or save it and watch the screen reload by itself.</p></li><li><h3 data-t>Open to agents</h3><p data-t>What you do on the screen, an agent you allow can do over MCP, only on the boards you choose.</p></li></ul></section>
-<section class="end" id="get"><div><h2>Dodo it.</h2><div class="get"><a class="btn" href="./app/" data-t>Open dodo</a><p data-t>Or run it on your computer:</p><pre class="run">git clone https://github.com/kbrianps/dodo
+<section class="looks" id="styles"><h2 data-t>Serious in the meeting, carnival on Friday.</h2><div class="tabs" id="tabs"></div><div class="shot"><img id="shot" width="1600" height="950" alt=""></div><p class="say" id="say"></p></section>
+<section class="ways" id="ways"><h2 data-t>Two ways to use it. Both free.</h2><div class="two"><article><h3 data-t>In the browser</h3><p data-t>To start right now, with nothing to install.</p><ul><li data-t>Boards, tasks, files, themes and help</li><li data-t>Pomodoro, card aging and the other included mods</li><li data-t>Everything kept on your device</li></ul><a class="btn" href="./app/" data-t>Open dodo</a></article><article><h3 data-t>On your computer or server</h3><p data-t>To bring in AI agents, your team and your own mods.</p><ul><li data-t>Everything in the browser version</li><li data-t>AI agents over MCP, only on the boards you choose</li><li data-t>The same boards on every device of your network</li><li data-t>Your own mods, in JavaScript</li></ul><pre class="run">git clone https://github.com/kbrianps/dodo
 cd dodo
-bun server.js</pre><a class="plain" href="https://github.com/kbrianps/dodo" data-t>See it on GitHub</a></div></div></section>
+bun server.js</pre><p class="need"><span data-t>It takes one program, Bun.</span> <a class="plain" href="https://github.com/kbrianps/dodo#run" data-t>Read the guide</a></p></article></div></section>
+<section class="flock" id="dodos"><h2 data-t>No two dodos alike.</h2><div class="make"><div class="solo"><div id="solo"></div><button class="btn" id="roll" data-t>Surprise me</button></div><div><div class="wall" id="wall"></div><p data-t>Your profile picture can be Dodozilla, Dodolingo, Dodanos or a very tired dodo in a beanie. Inside the app they breathe and blink.</p></div></div><div class="words" id="words"><h3 data-t>Dodictionary</h3><dl id="dl"></dl><p data-t>Work with people who do not laugh? In the Serious style, none of these words show up.</p></div></section>
+<section class="faq" id="faq"><h2 data-t>Questions people ask</h2><div><details><summary data-t>Is it really free?</summary><p data-t>Yes, all of it, and it always will be. There is no paid plan, no trial and no locked feature.</p></details><details><summary data-t>Do I need an account?</summary><p data-t>No. Click Open dodo and start. There is no sign-up and no email to confirm.</p></details><details><summary data-t>Where are my tasks kept?</summary><p data-t>In your own browser, on your device. Nothing is sent to a server. Clearing the data of the site erases the boards, so keep a copy: Settings, Your data.</p></details><details><summary data-t>Can my team use it?</summary><p data-t>Yes, when you run dodo on a computer or server of yours. People on your private network open the same boards with one shared password, and changes show up right away. Each person having their own login is not part of dodo.</p></details><details><summary data-t>Does it work on a phone?</summary><p data-t>Yes, in the browser of the phone. Boards kept in the browser stay on that device.</p></details><details><summary data-t>Which AI agents work with it?</summary><p data-t>Claude Code, Codex, OpenCode, Kimi, Gemini CLI and others that speak MCP. They need dodo running on your computer, and they only see the boards you choose.</p></details><details><summary data-t>Can I take my data with me?</summary><p data-t>Yes. Download everything as one file and restore it in another browser whenever you want.</p></details></div></section>
+<section class="end" id="get"><h2>Dodo it.</h2><div class="get"><p data-t>The whole dodo, free forever. No paid plan, no trial, no card.</p><a class="btn" href="./app/" data-t>Open dodo</a></div></section>
 </main>
-<footer><p data-t>dodo is young. The board, the agents over MCP and the mods work today. AI answers in the chat and accounts are still to come.</p><p data-t>The look is inspired by the joy of Duolingo. No affiliation, just admiration.</p></footer>
+<footer><div class="foot"><nav aria-label="Product"><h3 data-t>Product</h3><a href="./app/" data-t>Open dodo</a><a href="#inside" data-t>Features</a><a href="#agents" data-t>AI agents</a><a href="#faq" data-t>Questions</a></nav><nav aria-label="Developers"><h3 data-t>Developers</h3><a href="https://github.com/kbrianps/dodo">GitHub</a><a id="docs" href="https://github.com/kbrianps/dodo#readme" data-t>Documentation</a><a href="https://github.com/kbrianps/dodo/issues" data-t>Report a problem</a></nav><div class="fine"><p data-t>Free and open source, under the GPL 3 license.</p><p data-t>The look is inspired by the joy of Duolingo. No affiliation, just admiration.</p></div></div></footer>
 <script type="module">
 import { lang, LANGS } from './i18n.js';
 import { PRESETS, random, paint } from './avatar.js';
 import { HOLIDAYS } from './holidays.js';
 import { scene, FACES } from './scene.js';
 const PT = {
+  'Features': 'Recursos',
+  'AI agents': 'Agentes de IA',
+  'Get dodo': 'Como usar',
+  'Questions': 'Dúvidas',
+  'Product': 'Produto',
+  'Developers': 'Desenvolvedores',
+  'See how it works': 'Veja como funciona',
+  'Boards, lists and deadlines without the clutter, with people and AI agents on the same tasks.': 'Quadros, listas e prazos sem bagunça, com pessoas e agentes de IA nas mesmas tarefas.',
+  'Two ways to use it. Both free.': 'Dois jeitos de usar. Os dois grátis.',
+  'In the browser': 'No navegador',
+  'To start right now, with nothing to install.': 'Para começar agora, sem instalar nada.',
+  'Boards, tasks, files, themes and help': 'Quadros, tarefas, arquivos, temas e ajuda',
+  'Pomodoro, card aging and the other included mods': 'Pomodoro, envelhecimento dos cartões e os outros mods inclusos',
+  'Everything kept on your device': 'Tudo guardado no seu aparelho',
+  'On your computer or server': 'No seu computador ou servidor',
+  'To bring in AI agents, your team and your own mods.': 'Para trazer agentes de IA, o seu time e os seus próprios mods.',
+  'Everything in the browser version': 'Tudo da versão do navegador',
+  'AI agents over MCP, only on the boards you choose': 'Agentes de IA por MCP, só nos quadros que você escolher',
+  'The same boards on every device of your network': 'Os mesmos quadros em todos os aparelhos da sua rede',
+  'Your own mods, in JavaScript': 'Seus próprios mods, em JavaScript',
+  'It takes one program, Bun.': 'Precisa de um programa, o Bun.',
+  'Read the guide': 'Ler o guia',
+  'Questions people ask': 'Dúvidas comuns',
+  'Documentation': 'Documentação',
+  'Report a problem': 'Relatar um problema',
+  'Free and open source, under the GPL 3 license.': 'Grátis e de código aberto, na licença GPL 3.',
+  'Is it really free?': 'É grátis mesmo?',
+  'Yes, all of it, and it always will be. There is no paid plan, no trial and no locked feature.': 'Sim, inteiro, e sempre vai ser. Não tem plano pago, período de teste nem recurso bloqueado.',
+  'Do I need an account?': 'Preciso criar conta?',
+  'No. Click Open dodo and start. There is no sign-up and no email to confirm.': 'Não. Clique em Abrir o dodo e comece. Não tem cadastro nem e-mail para confirmar.',
+  'Where are my tasks kept?': 'Onde ficam as minhas tarefas?',
+  'In your own browser, on your device. Nothing is sent to a server. Clearing the data of the site erases the boards, so keep a copy: Settings, Your data.': 'No seu navegador, no seu aparelho. Nada é enviado para um servidor. Limpar os dados do site apaga os quadros, então guarde uma cópia: Configurações, Seus dados.',
+  'Can my team use it?': 'Meu time pode usar?',
+  'Yes, when you run dodo on a computer or server of yours. People on your private network open the same boards with one shared password, and changes show up right away. Each person having their own login is not part of dodo.': 'Pode, com o dodo rodando em um computador ou servidor seu. As pessoas da sua rede privada abrem os mesmos quadros com uma senha compartilhada, e as mudanças aparecem na hora. O dodo não tem um login para cada pessoa.',
+  'Does it work on a phone?': 'Funciona no celular?',
+  'Yes, in the browser of the phone. Boards kept in the browser stay on that device.': 'Funciona, no navegador do celular. Quadros guardados no navegador ficam naquele aparelho.',
+  'Which AI agents work with it?': 'Quais agentes de IA funcionam com ele?',
+  'Claude Code, Codex, OpenCode, Kimi, Gemini CLI and others that speak MCP. They need dodo running on your computer, and they only see the boards you choose.': 'Claude Code, Codex, OpenCode, Kimi, Gemini CLI e outros que falam MCP. Eles precisam do dodo rodando no seu computador e só veem os quadros que você escolher.',
+  'Can I take my data with me?': 'Posso levar os meus dados comigo?',
+  'Yes. Download everything as one file and restore it in another browser whenever you want.': 'Pode. Baixe tudo em um arquivo só e restaure em outro navegador quando quiser.',
   'dodo, the kanban with a beak': 'dodo, o kanban com bico',
-  'Inside': 'Por dentro', 'Styles': 'Estilos', 'Dodos': 'Dodôs', 'Agents': 'Agentes', 'Dodictionary': 'Dodicionário', 'Sections': 'Seções', 'Y': 'V',
+  'Dodictionary': 'Dodicionário',
+  'Sections': 'Seções',
+  'Y': 'V',
   'A little dodo that eats your tasks.': 'Um dodozinho que come as suas tarefas.',
-  'A simple board for you, your team and the AI agents that work with you. Open source, and yours to run.': 'Um quadro simples para você, para o seu time e para os agentes de IA que trabalham com vocês. De código aberto, para rodar onde quiser.',
-  'Open dodo': 'Abrir o dodo', 'No account. Everything stays in your browser.': 'Sem conta. Tudo fica no seu navegador.', 'Or run it on your computer:': 'Ou rode no seu computador:', 'Open it and you know what to do.': 'Abriu, já sabe o que fazer.',
-  'Start with what matters today': 'Comece pelo que importa hoje', 'Home gathers every board: what waits for you, what is due and what comes next.': 'O Início junta todos os quadros: o que espera por você, o que vence e o que vem depois.',
-  'Everything about a task, in one place': 'Tudo da tarefa em um lugar só', 'Dates, assignees, subtasks, checklist, files and comments. Press N, type, press Enter. Done.': 'Datas, responsáveis, subtarefas, checklist, arquivos e comentários. Aperte N, digite, dê Enter. Pronto.',
-  'Add only what you need': 'Acrescente só o que precisa', 'A mod adds a page, a mark on the cards or a command. Pomodoro and card aging come with dodo. Making yours takes one file.': 'Um mod acrescenta uma página, uma marca nos cartões ou um comando. Pomodoro e envelhecimento dos cartões já vêm com o dodo. Para fazer o seu, basta um arquivo.',
-  'Dress your dodo': 'Vista o seu dodô', 'Breed, beak, hat, glasses and costume. Or let chance decide.': 'Raça, bico, chapéu, óculos e fantasia. Ou deixe na mão da sorte.',
-  'Serious in the meeting, carnival on Friday.': 'Sério na reunião, carnaval na sexta.', 'No two dodos alike.': 'Nenhum dodô é igual ao outro.', 'Surprise me': 'Sortear',
+  'Open dodo': 'Abrir o dodo',
+  'Free, and it always will be. No account: everything stays in your browser.': 'Grátis, e sempre vai ser. Sem conta: tudo fica no seu navegador.',
+  'The whole dodo, free forever. No paid plan, no trial, no card.': 'O dodo inteiro, grátis para sempre. Sem plano pago, sem período de teste, sem cartão.',
+  'Open it and you know what to do.': 'Abriu, já sabe o que fazer.',
+  'Start with what matters today': 'Comece pelo que importa hoje',
+  'Home gathers every board: what waits for you, what is due and what comes next.': 'O Início junta todos os quadros: o que espera por você, o que vence e o que vem depois.',
+  'Everything about a task, in one place': 'Tudo da tarefa em um lugar só',
+  'Dates, assignees, subtasks, checklist, files and comments. Press N, type, press Enter. Done.': 'Datas, responsáveis, subtarefas, checklist, arquivos e comentários. Aperte N, digite, dê Enter. Pronto.',
+  'Add only what you need': 'Acrescente só o que precisa',
+  'A mod adds a page, a mark on the cards or a command. Pomodoro and card aging come with dodo. Making yours takes one file.': 'Um mod acrescenta uma página, uma marca nos cartões ou um comando. Pomodoro e envelhecimento dos cartões já vêm com o dodo. Para fazer o seu, basta um arquivo.',
+  'Serious in the meeting, carnival on Friday.': 'Sério na reunião, carnaval na sexta.',
+  'No two dodos alike.': 'Nenhum dodô é igual ao outro.',
+  'Surprise me': 'Sortear',
   'Your profile picture can be Dodozilla, Dodolingo, Dodanos or a very tired dodo in a beanie. Inside the app they breathe and blink.': 'Sua foto de perfil pode ser o Dodozilla, o Dodolingo, o Dodanos ou um dodô cansadíssimo de gorro. No aplicativo, eles respiram e piscam.',
-  'Hand the task over. Even to a robot.': 'Passe a tarefa. Até para um robô.', 'Choose an AI agent as the assignee, the same way you choose a person. What it does is written in the task, and you are the one who approves.': 'Escolha um agente de IA como responsável, do mesmo jeito que escolhe uma pessoa. O que ele fizer fica escrito na tarefa, e quem aprova é você.',
-  'You ask': 'Você pede', '“The report comes out three hours ahead.”': '“O relatório sai três horas adiantado.”', 'Claude Code investigates': 'Claude Code investiga', 'Accepts the task, finds the cause and writes it down.': 'Aceita a tarefa, acha a causa e documenta.', 'Codex fixes it': 'Codex corrige', 'Takes the task, fixes it and asks for review.': 'Recebe a tarefa, corrige e pede revisão.', 'You approve': 'Você aprova', 'Or send it back, with a comment.': 'Ou devolve, com um comentário.',
+  'Hand the task over. Even to a robot.': 'Passe a tarefa. Até para um robô.',
+  'Choose an AI agent as the assignee, the same way you choose a person. What it does is written in the task, and you are the one who approves.': 'Escolha um agente de IA como responsável, do mesmo jeito que escolhe uma pessoa. O que ele fizer fica escrito na tarefa, e quem aprova é você.',
+  'You ask': 'Você pede',
+  '“The report comes out three hours ahead.”': '“O relatório sai três horas adiantado.”',
+  'Claude Code investigates': 'Claude Code investiga',
+  'Accepts the task, finds the cause and writes it down.': 'Aceita a tarefa, acha a causa e documenta.',
+  'Codex fixes it': 'Codex corrige',
+  'Takes the task, fixes it and asks for review.': 'Recebe a tarefa, corrige e pede revisão.',
+  'You approve': 'Você aprova',
+  'Or send it back, with a comment.': 'Ou devolve, com um comentário.',
   'Work with people who do not laugh? In the Serious style, none of these words show up.': 'Trabalha com gente que não ri? No estilo Sério, nenhuma dessas palavras aparece.',
-  'The board is yours. So is the data.': 'O quadro é seu. Os dados também.', 'In the browser or on your computer': 'No navegador ou no computador', 'Open it here and everything stays in your browser. Run it on your machine to use AI agents and your own mods.': 'Abra aqui e tudo fica no seu navegador. Rode na sua máquina para usar agentes de IA e os seus próprios mods.',
-  'Change anything': 'Mexa à vontade', 'A mod is a folder with one JavaScript file. Drop it on the Mods page, or save it and watch the screen reload by itself.': 'Um mod é uma pasta com um arquivo JavaScript. Solte na página Mods, ou salve e veja a tela recarregar sozinha.',
-  'Open to agents': 'Aberto a agentes', 'What you do on the screen, an agent you allow can do over MCP, only on the boards you choose.': 'O que você faz na tela, um agente autorizado faz por MCP, só nos quadros que você escolher.',
-  'See it on GitHub': 'Ver no GitHub',
-  'dodo is young. The board, the agents over MCP and the mods work today. AI answers in the chat and accounts are still to come.': 'O dodo é novo. O quadro, os agentes por MCP e os mods já funcionam. As respostas da IA no chat e as contas ainda estão a caminho.',
   'The look is inspired by the joy of Duolingo. No affiliation, just admiration.': 'O visual é inspirado na alegria do Duolingo. Sem vínculo, só admiração.'
 };
 const pt = lang === 'pt', t = text => pt ? PT[text] ?? text : text, $ = id => document.getElementById(id);
@@ -200,6 +307,11 @@ document.documentElement.lang = pt ? 'pt-BR' : 'en';
 document.title = t(document.title);
 for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.textContent);
 document.querySelector('nav').setAttribute('aria-label', t('Sections'));
+for (const e of document.querySelectorAll('footer nav')) e.setAttribute('aria-label', e.firstChild.textContent);
+if (pt) $('docs').href = 'https://github.com/kbrianps/dodo/blob/main/README.pt-BR.md';
+new IntersectionObserver(([x]) => $('bar').classList.toggle('past', !x.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe($('mark'));
+$('board').src = `shots/${lang}/claro.webp`;
+$('board').alt = pt ? 'Um quadro do dodo com três colunas' : 'A dodo board with three columns';
 $('langs').innerHTML = Object.entries(LANGS).map(([id, name]) => `<button lang="${id}" data-lang="${id}" aria-pressed="${id === lang}" aria-label="${name}">${id.toUpperCase()}</button>`).join('');
 $('langs').addEventListener('click', ev => { const id = ev.target.dataset.lang; if (!id || id === lang) return; try { localStorage.setItem('dodo-lang', id); } catch { return; } location.reload(); });
 for (const e of document.querySelectorAll('[data-shot]')) { e.src = `shots/${lang}/${e.dataset.shot}.webp`; e.alt = e.closest('li').querySelector('h3').textContent; }
@@ -208,7 +320,7 @@ const WORDS = pt ? [['to-dodo', 'O que ainda falta fazer.'], ['dodone', 'Feito. 
 $('dl').innerHTML = WORDS.map(([w, x]) => `<div><dt>${w}</dt><dd>${x}</dd></div>`).join('');
 const less = matchMedia('(prefers-reduced-motion:reduce)');
 const wear = a => { $('solo').innerHTML = paint(a); if (!less.matches) $('solo').firstChild.animate([{ transform: 'rotate(-8deg) scale(.9)' }, { transform: 'rotate(5deg) scale(1.04)' }, { transform: 'none' }], { duration: 360, easing: 'ease-out' }); };
-$('wall').innerHTML = PRESETS.map(([, name, a], i) => `<button data-i="${i}" aria-label="${name}" title="${name}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(paint(a))}"></button>`).join('');
+$('wall').innerHTML = PRESETS.slice(0, 21).map(([, name, a], i) => `<button data-i="${i}" aria-label="${name}" title="${name}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(paint(a))}"></button>`).join('');
 $('wall').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) wear(PRESETS[b.dataset.i][2]); });
 $('roll').addEventListener('click', () => wear(random()));
 wear(PRESETS[1][2]);

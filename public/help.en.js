@@ -37,6 +37,7 @@ export const HELP = [
   { id: 'poucas', g: 'habits', t: 'Do few things at once', x: 'Try to keep at most three cards in Doing. Finishing one task is worth more than starting five. If the column is full, finish something before pulling another.' },
   { id: 'quebre', g: 'habits', t: 'Stuck task? Break it up', x: 'If a card has not moved for days, it is probably too big or too vague. Write the first step in the checklist, a really small one. The Card aging mod shows which ones are stuck.' },
   { id: 'revisao', g: 'habits', t: 'Set aside ten minutes a week', x: 'Look at each board once a week. Delete what no longer matters, fix the dates and choose what comes first. A clean board is one you want to use.' },
+  { id: 'preco', g: 'doubts', t: 'How much does dodo cost?', x: 'Nothing, and it always will be free. There is no paid plan, no trial and no locked feature. The code is open, so anyone can use it, change it and keep a copy.' },
   { id: 'apaguei', g: 'doubts', t: 'I deleted something by mistake. Now what?', x: 'Click Undo in the notice at the bottom of the screen. It stays visible for a few seconds.' },
   { id: 'dados', g: 'doubts', t: 'Where is my data?', x: 'On the computer or server where dodo is running, inside the data folder. Nothing goes anywhere else. To back it up, copy that folder with dodo closed.' },
   { id: 'salvar', g: 'doubts', t: 'Do I need to save?', x: 'No. Every change is saved right away. If the connection drops, a notice appears and everything is sent when it comes back. Just keep the tab open until then.' },

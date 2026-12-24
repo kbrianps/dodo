@@ -8,6 +8,7 @@
 
 <p align="center"><img src="site/shots/pt/dodo.webp" width="900" alt="Um quadro do dodo no tema Dodô"></p>
 
+- **Grátis, e sempre vai ser.** O dodo inteiro, sem plano pago nem período de teste. O código é aberto, na licença GPL 3.
 - **Simples.** Aperte `N`, digite, dê Enter. Datas, tags, subtarefas, checklists, arquivos e comentários aparecem quando você quiser.
 - **Trabalha com agentes de IA.** Passe uma tarefa para o Claude Code, Codex, OpenCode, Kimi ou Gemini CLI. O agente aceita, escreve o que fez e pede sua revisão.
 - **Seu para mudar.** Um mod é uma pasta com um arquivo JavaScript. Solte na página Mods e pronto.

@@ -3,7 +3,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:?usage: site/build.sh OUTPUT_FOLDER}
 mkdir -p "$out/app/mods"
-cp -r "$root/site/shots" "$root/site/card.png" "$out/"
+cp -r "$root/site/shots" "$root/site/card.png" "$root/site/404.html" "$out/"
 stamp=$(TZ=America/Sao_Paulo date +%Y%m%d%H)
 sed "s|/card.png\"|/card.png?v=$stamp\"|" "$root/site/index.html" > "$out/index.html"
 cp "$root/public/avatar.js" "$root/public/i18n.js" "$root/public/pt.js" "$root/public/start.js" "$root/public/holidays.js" "$root/site/sky.js" "$root/site/scene.js" "$out/"

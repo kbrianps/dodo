@@ -8,6 +8,7 @@
 
 <p align="center"><img src="site/shots/en/dodo.webp" width="900" alt="A dodo board in the Dodo theme"></p>
 
+- **Free, and it always will be.** The whole of dodo, with no paid plan and no trial. The code is open under the GPL 3.
 - **Simple.** Press `N`, type, press Enter. Dates, tags, subtasks, checklists, files and comments are there when you want them.
 - **Works with AI agents.** Assign a task to Claude Code, Codex, OpenCode, Kimi or Gemini CLI. The agent accepts it, writes down what it did and asks for your review.
 - **Yours to change.** A mod is a folder with one JavaScript file. Drop it on the Mods page and it works.
