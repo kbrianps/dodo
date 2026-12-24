@@ -41,7 +41,7 @@ header{display:flex;align-items:center;gap:.5rem 1rem;padding:.8rem 1.5rem .6rem
 [data-quiet] .logo{cursor:default}
 .bird svg{overflow:visible}
 .up,.low,.eye{transform-box:view-box;transform-origin:43px 40px}
-.lid{transform-box:fill-box;transform-origin:top;transform:scaleY(0)}
+.lid{transform-box:fill-box;transform-origin:top;transform:scaleY(.43)}
 .btn{min-height:2.75rem;padding:0 1.125rem;border-radius:var(--r);background:var(--act);color:var(--onact);font-weight:var(--w);box-shadow:0 var(--edge) var(--deep);transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translateY(var(--edge));box-shadow:0 0 var(--deep)}
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 var(--edge) var(--line)}
@@ -411,9 +411,12 @@ a.kind{text-decoration:none}
 .w-bird svg{width:100%;height:100%;overflow:visible;display:block}
 .w-bird .eye{transition:transform .12s ease-out}
 .w-bird:not(.asleep) .lid{animation:blink 4.6s infinite}
-.asleep .lid{transform:scaleY(1)}
+.asleep .lid{transform:none}
+.asleep .lash{opacity:1}
 .asleep svg{animation:breathe 3.4s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.w-bird:not(.asleep) .lash{animation:lash 4.6s infinite}
+@keyframes lash{0%,96%,98%,100%{opacity:0}96.6%,97.4%{opacity:1}}
+@keyframes blink{0%,94%,100%{transform:scaleY(.43)}97%{transform:none}}
 @keyframes breathe{50%{transform:scale(1.03,.96)}}
 .zz{position:absolute;right:-4%;top:-6%;font-weight:800;font-size:26px}
 .zz i{position:absolute;opacity:0;font-style:normal;animation:zz 3.4s ease-out infinite}
@@ -496,11 +499,13 @@ img.face{object-fit:cover;background:none}
 .alive .a-body{animation:a-breathe 3.2s ease-in-out infinite}
 .alive .a-head{animation:bob 3.2s ease-in-out infinite}
 .alive .a-tuft{animation:sway 3.2s ease-in-out infinite}
-.alive .a-eyes{animation:a-blink 4.6s linear infinite}
+.alive .a-lid{animation:a-blink 4.6s linear infinite}
 @keyframes a-breathe{50%{transform:scale(1.012,1.03)}}
 @keyframes bob{30%{transform:translateY(-1.5px) rotate(-1.4deg)}65%{transform:translateY(.6px) rotate(1.2deg)}}
 @keyframes sway{30%{transform:translateY(-1.5px) rotate(5deg)}65%{transform:rotate(-4deg)}}
-@keyframes a-blink{0%,46%,50%,88%,92%,100%{transform:none}48%,90%{transform:scaleY(.08)}}
+.alive .a-lash{animation:a-lash 4.6s linear infinite}
+@keyframes a-lash{0%,47.4%,48.6%,89.4%,90.6%,100%{opacity:0}47.8%,48.2%,89.8%,90.2%{opacity:1}}
+@keyframes a-blink{0%,46%,50%,88%,92%,100%{transform:translateY(-26px)}48%,90%{transform:none}}
 .bare2{min-height:2.5rem;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(6rem,1fr));gap:.5rem;margin-top:.875rem;height:min(24rem,48dvh);overflow-y:auto;align-content:start}
 .looks button{display:grid;justify-items:center;gap:.35rem;padding:.5rem .25rem;border-radius:var(--r);border:2px solid transparent;font-size:max(12px,.85rem);line-height:1.2}

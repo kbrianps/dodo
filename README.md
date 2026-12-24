@@ -92,6 +92,8 @@ The Help page inside dodo explains everything for people who have never used a k
 
 **Profile picture.** Pick a ready dodo, build one from breeds, beaks, eyes, hats, glasses, clothes, costumes and backgrounds, or upload a photo.
 
+**Voice.** The dodo coos like a pigeon, its closest living relatives. Nobody knows what the real one sounded like. The sound is synthesised in the browser and can be turned off.
+
 **Notifications.** They work on Linux, Windows and macOS through the browser, off by default: mentions, comments on your tasks, review requests and one daily summary. dodo must be open in a tab, even in the background, on localhost or https.
 
 **Offline.** Changes stay in the open page and are sent when the connection returns. Closing the page before that loses them, and the browser warns you.
@@ -238,7 +240,7 @@ SQLite in `data/dodo.sqlite`, attachments in `data/files/`.
 - `mcp.js`: MCP protocol
 - `mods.js`: loads, installs and watches mods
 - `db.js`, `seed.js`, `seed.pt.js`: storage and the sample boards
-- `public/`: `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the hum, `feathers.js` celebrations, `app.css` styles
+- `public/`: `app.js` screen, `sync.js` synchronisation, `welcome.js` first visit, `avatar.js` profile creator, `help.en.js` and `help.pt.js` help, `modkit.js` mod templates, `i18n.js` and `pt.js` languages, `voice.js` the coo, `feathers.js` celebrations, `app.css` styles
 - `mods/`: installed mods
 - `tests/`: server, agent, security and mod tests
 - `site/`: landing page. `site/build.sh OUTPUT` copies it and the browser version to a folder, ready for any static host

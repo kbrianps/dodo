@@ -1,5 +1,5 @@
 import { createSync, newId, server } from './sync.js';
-import { plan as hum, speak, mourn } from './voice.js';
+import { plan as cooing, speak, mourn } from './voice.js';
 import { drop as feathers } from './feathers.js';
 import { TABS, PRESETS, partsOf, pack, unpack, random, move, paint as portrait } from './avatar.js';
 import { t as tr, translate, lang, locale, LANGS } from './i18n.js';
@@ -95,7 +95,7 @@ let openId = null, drag = null, removed = null, timer, fresh1 = null;
 
 const LETTER = '<svg class="letter" viewBox="0 0 90 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="40" cy="57" r="20"/><path d="M60 11V77"/></g></svg>';
 const WORDMARK = '<svg class="wordmark" viewBox="0 4 248 92" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="30" cy="58" r="20"/><path d="M50 12V78"/><circle cx="92" cy="58" r="20"/><circle cx="154" cy="58" r="20"/><path d="M174 12V78"/><circle cx="216" cy="58" r="20"/></g></svg>';
-const dodo = () => quiet() ? WORDMARK : `<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="27" cy="38" r="20" fill="#fff" stroke="var(--bird)" stroke-width="12"/><circle class="eye" cx="31" cy="40" r="6.5" fill="#10262b"/><path d="M12 36a15 15 0 0 1 30 0Z" fill="#3f5f68"/><circle class="lid" cx="27" cy="38" r="14.5" fill="#3f5f68"/><path class="low" fill="#9c540b" d="M42 40c3 12 11 17 24 19l3 9c-15 1-27-8-29-22Z"/><g class="up"><path fill="#efa22f" d="M41 27c10-5 18 0 25 0 12-2 21 7 21 20 0 14-6 23-15 28 0-9-4-14-11-16-9-1-16-3-20-10-4-7-5-18 0-22Z"/><path fill="#c46f12" d="M68 27c11-1 19 8 19 20 0 14-6 23-15 28 0-9-4-14-11-16 9-7 12-20 7-32Z"/></g></svg>`;
+const dodo = () => quiet() ? WORDMARK : `<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="27" cy="38" r="15" fill="#fff"/><circle class="eye" cx="31" cy="40" r="6.5" fill="#10262b"/><rect class="lid" x="12" y="23" width="30" height="30" fill="#3f5f68"/><path class="lash" d="M18 41q9 8 18 0" fill="none" stroke="#10262b" stroke-width="3" stroke-linecap="round" opacity="0"/><circle cx="27" cy="38" r="20" fill="none" stroke="var(--bird)" stroke-width="12"/><path class="low" fill="#9c540b" d="M42 40c3 12 11 17 24 19l3 9c-15 1-27-8-29-22Z"/><g class="up"><path fill="#efa22f" d="M41 27c10-5 18 0 25 0 12-2 21 7 21 20 0 14-6 23-15 28 0-9-4-14-11-16-9-1-16-3-20-10-4-7-5-18 0-22Z"/><path fill="#c46f12" d="M68 27c11-1 19 8 19 20 0 14-6 23-15 28 0-9-4-14-11-16 9-7 12-20 7-32Z"/></g></svg>`;
 const CROSS = '<svg class="cross" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const CHECKED = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Selecionado"><path d="M6 12.5l4 4 8-8.5"/></svg>';
 const DOTS = '<svg class="dots" viewBox="0 0 18 18" aria-hidden="true"><circle cx="3.5" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="14.5" cy="9" r="1.6"/></svg>';
@@ -325,7 +325,7 @@ const render = () => {
     $('fab').innerHTML = dodo();
     $('fab').setAttribute('aria-label', sober(tr('Talk to the dodo')));
     $('chat').setAttribute('aria-label', sober(tr('Chat with the dodo')));
-    document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent((quiet() ? LETTER.replace('<g ', '<rect width="90" height="90" rx="20" fill="#1f3a5f"/><g transform="translate(12 11) scale(.76)" ') : dodo()).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('var(--bird)', '#5f8089').replace('<circle class="lid"', '<circle opacity="0"').replace('currentColor', '#fff'));
+    document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent((quiet() ? LETTER.replace('<g ', '<rect width="90" height="90" rx="20" fill="#1f3a5f"/><g transform="translate(12 11) scale(.76)" ') : dodo()).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('var(--bird)', '#5f8089').replace('height="30" fill="#3f5f68"', 'height="13" fill="#3f5f68"').replace('currentColor', '#fff'));
   }
   guide();
 };
@@ -674,6 +674,7 @@ const sendChat = async text => {
   toast(tr('Could not send it. Your message is back in the field'));
 };
 let dress = null, tab2 = 'race';
+const bare = () => ['hat', 'clothes'].includes(tab2) || ['race', 'beak'].includes(tab2) && partsOf('suit')[wearing().suit][1].skin ? { suit: 'none' } : {};
 const wearing = () => dress || unpack(prefs.avatar?.startsWith('dodo:') ? prefs.avatar : '');
 const chooser = kind => {
   openId = null;
@@ -682,7 +683,7 @@ const chooser = kind => {
   showSheet(`<div class="sheet maker"><div class="top"><h2 style="font-size:20px">${tr('Profile picture')}</h2><button class="x" data-do="close" aria-label="${tr('Close')}">${CROSS}</button></div>
 <div class="studio"><div class="mirror"><div class="live${calm.matches ? '' : ' alive'}" role="img" aria-label="${tr('Your dodo')}">${portrait(now)}</div><button class="btn" data-do="wear">${tr('Use this one')}</button><button class="btn alt" data-do="shuffle">${tr('Surprise me')}</button><button class="btn alt" data-do="photo">${tr('Upload a photo')}</button>${prefs.avatar ? '<button class="bare2" data-do="bald">' + tr('Back to my initial') + '</button>' : ''}</div>
 <div><div class="opts small">${[['ready', tr('Ready-made')], ...Object.entries(TABS)].map(([id, n]) => `<button data-maker="${id}" aria-pressed="${tab2 === id}">${n}</button>`).join('')}</div>
-<div class="looks">${tab2 === 'ready' ? PRESETS.map(([id, n, a]) => tile(a, n, `data-ready="${id}"`, pack(a) === pack(now))).join('') : Object.entries(partsOf(tab2)).map(([id, [n]]) => tile({ ...now, ...['hat', 'clothes'].includes(tab2) && { suit: 'none' }, [tab2]: id }, n, `data-part="${id}"`, now[tab2] === id)).join('')}</div></div></div></div>`);
+<div class="looks">${tab2 === 'ready' ? PRESETS.map(([id, n, a]) => tile(a, n, `data-ready="${id}"`, pack(a) === pack(now))).join('') : Object.entries(partsOf(tab2)).map(([id, [n]]) => tile({ ...now, ...bare(), [tab2]: id }, n, `data-part="${id}"`, now[tab2] === id)).join('')}</div></div></div></div>`);
   $('sheet-in').querySelector('.looks').scrollTop = y;
   if (kind && !calm.matches) move($('sheet-in').querySelector('.live svg'), kind);
 };
@@ -1128,7 +1129,7 @@ document.addEventListener('click', ev => {
   else if (d.look) { useLook(d.look); settings(); }
   else if (d.maker) { tab2 = d.maker; chooser(); $('sheet-in').querySelector('.looks').scrollTop = 0; }
   else if (d.ready) { dress = { ...PRESETS.find(x => x[0] === d.ready)[2] }; chooser('ready'); }
-  else if (d.part) { dress = { ...wearing(), ...['hat', 'clothes'].includes(tab2) && { suit: 'none' }, [tab2]: d.part }; chooser(tab2); }
+  else if (d.part) { dress = { ...wearing(), ...bare(), [tab2]: d.part }; chooser(tab2); }
   else if (d.topic !== undefined) { const y = document.querySelector('.index').scrollTop; topic = d.topic; draw(); document.querySelector('.index').scrollTop = y; $('page').scrollTop = 0; }
   else if (d.goTo) { if (d.goTo.startsWith('page:')) goPage(d.goTo.slice(5)); else act[d.goTo](e); }
   else if (d.try) { const x = EXAMPLES[d.try]; makeBoard({ name: x.name, team: false, cols: [...x.cols], off: [], fields: [], modules: [...x.modules || []] }, x, c => c); tab = 0; draw(); toast(`${tr('Board')} ${x.name} criado`); }
@@ -1293,7 +1294,7 @@ const fold = wait => {
   nap = setTimeout(() => {
     if (calm.matches || quiet()) return;
     $('logo').classList.add('shut');
-    $('logo').querySelector('.lid').animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], { duration: 240, delay: 760, easing: 'ease-in-out' });
+    $('logo').querySelector('.lid').animate([{ transform: 'scaleY(.43)' }, { transform: 'scaleY(1)' }, { transform: 'scaleY(.43)' }], { duration: 240, delay: 760, easing: 'ease-in-out' });
   }, wait);
 };
 const unfold = () => { clearTimeout(nap); $('logo').classList.remove('shut'); };
@@ -1322,7 +1323,7 @@ const play = () => {
   go('.up', t.up);
   go('.low', t.low);
   go('.eye', t.eye);
-  if (t.blink) go('.lid', ['scaleY(0)', 'scaleY(1)', 'scaleY(1)', 'scaleY(0)']);
+  if (t.blink) go('.lid', ['scaleY(.43)', 'scaleY(1)', 'scaleY(1)', 'scaleY(.43)']);
   if (t.puff) puff = setTimeout(() => { const r = logo.querySelector('.bird').getBoundingClientRect(); shed(r.right, r.top + 20, 7); fire('sneeze', { x: r.right, y: r.top + 20 }); }, t.puff);
   if (t.eat) { fold(60); nap2 = setTimeout(() => { if (logo.matches(':hover')) unfold(); }, 1500); } else { unfold(); if (!logo.matches(':hover')) fold(2400); }
 };
@@ -1374,7 +1375,7 @@ const loadMods = async list => {
 let about = {}, welcomed = true;
 const chirp = (text, from) => {
   if (quiet()) return;
-  const notes = hum(text);
+  const notes = cooing(text);
   if (prefs.voice) speak(notes);
   if (calm.matches) return;
   for (const [part, turn] of [['.up', -15], ['.low', 11]]) for (const n of notes) from.querySelector(part)?.animate([{ transform: 'none' }, { transform: `rotate(${turn}deg)` }, { transform: 'none' }], { delay: n.at * 1000 + 30, duration: n.len * 1000, easing: 'ease-in-out' });

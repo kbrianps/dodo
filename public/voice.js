@@ -1,70 +1,51 @@
 let ctx;
 
-const syllable = (audio, out, at, len, pitch, rise) => {
-  const throat = audio.createOscillator(), shake = audio.createOscillator(), depth = audio.createGain();
-  const mouth = audio.createBiquadFilter(), nose = audio.createBiquadFilter(), low = audio.createGain(), high = audio.createGain(), loud = audio.createGain();
-  throat.type = 'sawtooth';
-  throat.frequency.setValueAtTime(pitch * .88, at);
-  throat.frequency.linearRampToValueAtTime(pitch * 1.06, at + len * .3);
-  throat.frequency.linearRampToValueAtTime(pitch * rise, at + len);
-  shake.frequency.value = 6;
-  depth.gain.value = pitch * .02;
-  mouth.type = 'lowpass';
-  mouth.Q.value = 3;
-  mouth.frequency.setValueAtTime(320, at);
-  mouth.frequency.linearRampToValueAtTime(620, at + len * .4);
-  mouth.frequency.linearRampToValueAtTime(300, at + len);
-  nose.type = 'bandpass';
-  nose.frequency.value = 1150;
-  nose.Q.value = 6;
-  low.gain.value = 1;
-  high.gain.value = .5;
+const coo = (audio, out, { at, len, pitch, rise, trill, level }) => {
+  const chest = audio.createGain(), flutter = audio.createOscillator(), depth = audio.createGain(), loud = audio.createGain(), throat = audio.createBiquadFilter();
+  const parts = [[1, 1], [2, .34], [3, .13], [4, .04]].map(([times, force]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.setValueAtTime(pitch * times * .86, at);
+    o.frequency.exponentialRampToValueAtTime(pitch * times * 1.05, at + len * .35);
+    o.frequency.exponentialRampToValueAtTime(pitch * times * rise, at + len);
+    g.gain.value = force;
+    o.connect(g).connect(chest);
+    return o;
+  });
+  flutter.frequency.setValueAtTime(24, at);
+  flutter.frequency.linearRampToValueAtTime(17, at + len);
+  depth.gain.setValueAtTime(trill, at);
+  depth.gain.linearRampToValueAtTime(trill * .25, at + len);
+  chest.gain.value = 1 - trill;
+  throat.type = 'lowpass';
+  throat.frequency.setValueAtTime(420, at);
+  throat.frequency.linearRampToValueAtTime(900, at + len * .4);
+  throat.frequency.linearRampToValueAtTime(380, at + len);
   loud.gain.setValueAtTime(0, at);
-  loud.gain.linearRampToValueAtTime(.2, at + .03);
-  loud.gain.setValueAtTime(.2, at + len * .6);
+  loud.gain.linearRampToValueAtTime(level, at + Math.min(.09, len * .35));
+  loud.gain.setValueAtTime(level, at + len * .55);
   loud.gain.linearRampToValueAtTime(0, at + len);
-  shake.connect(depth).connect(throat.frequency);
-  throat.connect(mouth).connect(low).connect(loud);
-  throat.connect(nose).connect(high).connect(loud);
-  loud.connect(out);
-  for (const o of [throat, shake]) { o.start(at); o.stop(at + len + .02); }
+  flutter.connect(depth).connect(chest.gain);
+  chest.connect(throat).connect(loud).connect(out);
+  for (const o of [...parts, flutter]) { o.start(at); o.stop(at + len + .02); }
 };
 
 export const plan = text => {
-  const count = Math.max(2, Math.min(7, Math.round(text.split(/\s+/).length / 2.2)));
+  const count = Math.max(2, Math.min(5, Math.round(text.split(/\s+/).length / 3))), base = 185 + Math.random() * 25;
   let at = 0;
   return Array.from({ length: count }, (_, i) => {
-    const last = i === count - 1, len = (last ? .26 : .13) + Math.random() * .07, note = { at, len, pitch: 150 + Math.random() * 65, rise: last ? /\?\s*$/.test(text) ? 1.4 : .72 : .92 };
-    at += len + .045 + (Math.random() < .2 ? .09 : 0);
+    const last = i === count - 1, swell = i === count - 2, len = (last ? .3 : swell ? .46 : .2) + Math.random() * .05;
+    const note = { at, len, pitch: base * (swell ? 1.16 : last ? .96 : 1), rise: last && /\?\s*$/.test(text) ? 1.22 : .86, trill: swell ? .12 : .42, level: swell ? .27 : .21 };
+    at += len + (swell ? .1 : .05);
     return note;
   });
 };
 
 export const sing = (audio, notes, start = 0) => {
-  for (const n of notes) syllable(audio, audio.destination, start + n.at, n.len, n.pitch, n.rise);
+  for (const n of notes) coo(audio, audio.destination, { ...n, at: start + n.at });
 };
 
-export const whimper = (audio, start = 0) => {
-  for (const [at, len, from, top, to] of [[0, .3, 540, 700, 500], [.4, .26, 520, 640, 450], [.78, .95, 560, 640, 250]]) {
-    const t = start + at, cry = audio.createOscillator(), shake = audio.createOscillator(), depth = audio.createGain(), nose = audio.createBiquadFilter(), loud = audio.createGain();
-    cry.type = 'triangle';
-    cry.frequency.setValueAtTime(from, t);
-    cry.frequency.linearRampToValueAtTime(top, t + len * .25);
-    cry.frequency.exponentialRampToValueAtTime(to, t + len);
-    shake.frequency.value = 7.5;
-    depth.gain.setValueAtTime(0, t);
-    depth.gain.linearRampToValueAtTime(22, t + len);
-    nose.type = 'lowpass';
-    nose.frequency.value = 1500;
-    nose.Q.value = 4;
-    loud.gain.setValueAtTime(0, t);
-    loud.gain.linearRampToValueAtTime(.16, t + len * .2);
-    loud.gain.setValueAtTime(.16, t + len * .5);
-    loud.gain.linearRampToValueAtTime(0, t + len);
-    shake.connect(depth).connect(cry.frequency);
-    cry.connect(nose).connect(loud).connect(audio.destination);
-    for (const o of [cry, shake]) { o.start(t); o.stop(t + len + .02); }
-  }
+export const lament = (audio, start = 0) => {
+  for (const [at, len, pitch, rise, trill, level] of [[0, .34, 225, .88, .4, .18], [.44, .4, 212, .84, .3, .2], [.96, 1.15, 200, .6, .2, .24]]) coo(audio, audio.destination, { at: start + at, len, pitch, rise, trill, level });
 };
 
 const play = make => {
@@ -76,4 +57,4 @@ const play = make => {
   } catch {}
 };
 export const speak = notes => play((audio, at) => sing(audio, notes, at));
-export const mourn = () => play(whimper);
+export const mourn = () => play(lament);
